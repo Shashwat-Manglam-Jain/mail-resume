@@ -16,8 +16,6 @@ Public helpers:
     get_template(role_key, db)  -> full template dict or None
 """
 
-from textwrap import dedent
-
 from fpdf import FPDF
 
 
@@ -442,18 +440,70 @@ class _ResumePDF(FPDF):
         self.ln(0.3)
 
 
+def _generate_experience_bullets(template: dict) -> list:
+    """Generate generic professional responsibility bullets from skill categories."""
+    skills = template.get("skills", {})
+    bullets = []
+    for cat, vals in skills.items():
+        if not vals:
+            continue
+        top = ", ".join(vals[:4])
+        cl = cat.lower()
+        if "programming" in cl or "language" in cl:
+            bullets.append(
+                f"Develop and maintain Python-based backend applications and REST APIs using {top}."
+            )
+        elif "backend" in cl:
+            bullets.append(
+                f"Design backend services, application logic, and API integrations to support "
+                f"scalable web applications and reliable data exchange between systems."
+            )
+        elif "database" in cl:
+            bullets.append(
+                f"Work with {top} for data persistence, querying, caching, and application performance."
+            )
+        elif "aws" in cl or "cloud" in cl:
+            bullets.append(
+                f"Integrate cloud services including {top} to support cloud-based workflows "
+                f"and asynchronous processing."
+            )
+        elif "data" in cl and "base" not in cl:
+            bullets.append(
+                f"Build and maintain data-processing workflows using {top}."
+            )
+        elif "async" in cl:
+            bullets.append(
+                f"Implement background jobs and event-driven workflows using {top}."
+            )
+        elif "devops" in cl or "ci" in cl:
+            bullets.append(
+                f"Support Docker-based development environments, CI/CD workflows, testing, "
+                f"debugging, production issue resolution, and ongoing application maintenance."
+            )
+        elif "frontend" in cl:
+            bullets.append(
+                f"Collaborate on frontend integration using {top} and troubleshoot issues "
+                f"across application and API layers."
+            )
+        elif "testing" in cl or "test" in cl or "qa" in cl:
+            bullets.append(
+                f"Write and maintain automated tests using {top}."
+            )
+        elif "genai" in cl or "ai" in cl or "ml" in cl:
+            bullets.append(
+                f"Develop proof-of-concept solutions involving {top}."
+            )
+        elif "tool" in cl:
+            pass
+        else:
+            bullets.append(f"Work with {top} for {cat.lower()} tasks.")
+    return bullets
+
+
 def generate_pdf_resume(role_key: str, profile: dict, db, experience_years: int = 4) -> bytes:
     """
-    Generate a single-page ATS-friendly PDF resume with multi-client CubexO format.
-
-    Args:
-        role_key:         template key (e.g. 'data_scientist')
-        profile:          dict with name, email, phone, location, linkedin, etc.
-        db:               Neon DB session (required)
-        experience_years: 1-10, controls how many clients appear
-
-    Returns:
-        PDF file content as bytes.
+    Generate an ATS-friendly PDF resume matching the Professional Experience +
+    Project Experience layout.
     """
     template = get_template(role_key, db=db)
     if not template:
@@ -462,33 +512,37 @@ def generate_pdf_resume(role_key: str, profile: dict, db, experience_years: int 
     exp_years = max(1, min(10, experience_years))
 
     name = (profile.get("name") or "YOUR NAME").upper()
+    title = template["title"]
     email = profile.get("email") or "email@example.com"
     phone = profile.get("phone") or "+91 00000 00000"
     location = profile.get("location") or "City, India"
-    linkedin = (profile.get("linkedin") or "").replace("https://", "").rstrip("/")
-    github = (profile.get("github") or "").replace("https://", "").rstrip("/")
-    portfolio = (profile.get("portfolio") or "").replace("https://", "").rstrip("/")
     education = profile.get("education") or "B.Tech / B.Sc, Your College"
     grad_year = profile.get("graduation_year") or "2026"
 
     c1_name = profile.get("company_1_name") or "CubexO Software Solutions"
-    c1_loc = profile.get("company_1_location") or "Indore, India"
 
     all_clients = template.get("clients", [])
     visible = [c for c in all_clients if c["min_years"] <= exp_years]
     visible.sort(key=lambda c: c["position_index"])
     dates = _compute_client_dates(visible, exp_years)
 
-    summary = template["summary"].replace("4+", str(exp_years))
+    summary = (template["summary"]
+               .replace("{experience_years}", str(exp_years))
+               .replace("4+", str(exp_years)))
 
     pdf = _ResumePDF()
     pdf.add_page()
 
+    # ── Header: Name + Title ──────────────────────────────────────────
     pdf.set_font("Helvetica", "B", 20)
     pdf.set_text_color(20, 20, 20)
     pdf.cell(w=0, h=9, text=name, align="C", new_x="LMARGIN", new_y="NEXT")
 
-    contact_parts = [p for p in [email, phone, location] if p]
+    pdf.set_font("Helvetica", "", 11)
+    pdf.set_text_color(50, 50, 50)
+    pdf.cell(w=0, h=5, text=title, align="C", new_x="LMARGIN", new_y="NEXT")
+
+    contact_parts = [p for p in [location, phone, email] if p]
     pdf.set_font("Helvetica", "", 8.5)
     pdf.set_text_color(80, 80, 80)
     pdf.cell(
@@ -496,22 +550,16 @@ def generate_pdf_resume(role_key: str, profile: dict, db, experience_years: int 
         text="  |  ".join(contact_parts),
         align="C", new_x="LMARGIN", new_y="NEXT",
     )
-
-    link_parts = [p for p in [linkedin, github, portfolio] if p]
-    if link_parts:
-        pdf.cell(
-            w=0, h=4.5,
-            text="  |  ".join(link_parts),
-            align="C", new_x="LMARGIN", new_y="NEXT",
-        )
     pdf.ln(2)
 
+    # ── Professional Summary ──────────────────────────────────────────
     pdf.section_header("Professional Summary")
     pdf.set_font("Helvetica", "", 8.5)
     pdf.set_text_color(50, 50, 50)
     pdf.multi_cell(w=0, h=4, text=summary)
     pdf.ln(1.5)
 
+    # ── Technical Skills ──────────────────────────────────────────────
     pdf.section_header("Technical Skills")
     for category, skill_list in template["skills"].items():
         pdf.set_font("Helvetica", "B", 8.5)
@@ -525,39 +573,46 @@ def generate_pdf_resume(role_key: str, profile: dict, db, experience_years: int 
         pdf.ln(0.2)
     pdf.ln(1)
 
+    # ── Professional Experience ───────────────────────────────────────
     pdf.section_header("Professional Experience")
 
     cubexo_dur = dates[-1]["start"] + " -- Present" if dates else "Present"
-    cubexo_line = ", ".join(p for p in [c1_name, c1_loc] if p)
 
     pdf.set_font("Helvetica", "B", 9)
     pdf.set_text_color(30, 30, 30)
-    pdf.cell(w=0, h=5, text=template["title"])
+    pdf.cell(w=0, h=5, text=c1_name)
     pdf.set_font("Helvetica", "I", 8.5)
     pdf.set_text_color(100, 100, 100)
     pdf.cell(w=0, h=5, text=cubexo_dur,
              align="R", new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Helvetica", "", 8.5)
-    pdf.set_text_color(80, 80, 80)
-    pdf.cell(w=0, h=4, text=cubexo_line,
+    pdf.set_font("Helvetica", "I", 8.5)
+    pdf.set_text_color(60, 60, 60)
+    pdf.cell(w=0, h=4.5, text=title,
              new_x="LMARGIN", new_y="NEXT")
     pdf.ln(1)
 
-    for i, client in enumerate(visible):
-        dur = dates[i]["dur"] if i < len(dates) else ""
-        label = f"Client: {client['client_name']} ({client['client_location']})"
-        pdf.set_font("Helvetica", "B", 8.5)
-        pdf.set_text_color(40, 40, 40)
-        pdf.cell(w=0, h=5, text=label)
-        pdf.set_font("Helvetica", "I", 8)
-        pdf.set_text_color(100, 100, 100)
-        pdf.cell(w=0, h=5, text=dur,
-                 align="R", new_x="LMARGIN", new_y="NEXT")
-        for b in client.get("bullets", []):
-            pdf.bullet(b)
-        pdf.ln(0.5)
-    pdf.ln(0.5)
+    for b in _generate_experience_bullets(template):
+        pdf.bullet(b)
+    pdf.ln(1)
 
+    # ── Project Experience ────────────────────────────────────────────
+    if visible:
+        pdf.section_header("Project Experience")
+        for i, client in enumerate(visible):
+            dur = dates[i]["dur"] if i < len(dates) else ""
+            pdf.set_font("Helvetica", "B", 9)
+            pdf.set_text_color(30, 30, 30)
+            pdf.cell(w=0, h=5, text=client["client_name"])
+            pdf.set_font("Helvetica", "I", 8)
+            pdf.set_text_color(100, 100, 100)
+            pdf.cell(w=0, h=5, text=dur,
+                     align="R", new_x="LMARGIN", new_y="NEXT")
+            for b in client.get("bullets", []):
+                pdf.bullet(b)
+            pdf.ln(0.5)
+        pdf.ln(0.5)
+
+    # ── Education (at the end) ────────────────────────────────────────
     pdf.section_header("Education")
     pdf.set_font("Helvetica", "B", 9)
     pdf.set_text_color(30, 30, 30)
@@ -566,38 +621,6 @@ def generate_pdf_resume(role_key: str, profile: dict, db, experience_years: int 
     pdf.set_text_color(100, 100, 100)
     pdf.cell(w=0, h=5, text=grad_year,
              align="R", new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Helvetica", "", 8)
-    pdf.set_text_color(80, 80, 80)
-    cw = template.get("coursework",
-                      "Data Structures, Algorithms, Databases, "
-                      "Statistics, Software Engineering")
-    pdf.cell(
-        w=0, h=4,
-        text=f"Relevant coursework: {cw}",
-        new_x="LMARGIN", new_y="NEXT",
-    )
-    pdf.ln(1)
-
-    projects = ROLE_PROJECTS.get(role_key, [])
-    if projects:
-        pdf.section_header("Projects")
-        for proj in projects:
-            pdf.set_font("Helvetica", "B", 9)
-            pdf.set_text_color(30, 30, 30)
-            pdf.cell(w=0, h=5, text=proj["name"])
-            pdf.set_font("Helvetica", "I", 8)
-            pdf.set_text_color(100, 100, 100)
-            pdf.cell(w=0, h=5, text=proj["tech"],
-                     align="R", new_x="LMARGIN", new_y="NEXT")
-            for b in proj["bullets"]:
-                pdf.bullet(b)
-            pdf.ln(0.3)
-        pdf.ln(0.5)
-
-    if template["achievements"]:
-        pdf.section_header("Achievements")
-        for ach in template["achievements"]:
-            pdf.bullet(ach, indent=2)
 
     return bytes(pdf.output())
 
@@ -696,10 +719,12 @@ def _compute_client_dates(clients, experience_years):
 
 
 def make_latex_resume(template: dict, basics: dict, experience_years: int = 4) -> str:
-    """Generate an ATS-friendly LaTeX resume with multi-client CubexO experience."""
+    """Generate an ATS-friendly LaTeX resume with Professional Experience +
+    Project Experience layout matching Mohit's pattern."""
     name = (basics.get("name") or "YOUR NAME").upper()
     email = basics.get("email") or "email@example.com"
     phone = basics.get("phone") or "+91 00000 00000"
+    location = basics.get("location") or "India"
     linkedin = _normalize_link(basics.get("linkedin"), "linkedin.com/in/profile")
     github = _normalize_link(basics.get("github"), "github.com/username")
     portfolio = _normalize_link(basics.get("portfolio"), "yourportfolio.com")
@@ -708,21 +733,20 @@ def make_latex_resume(template: dict, basics: dict, experience_years: int = 4) -
     edu_parts = edu_text.split(",", 1)
     edu_degree = edu_parts[0].strip()
     edu_institution = edu_parts[1].strip() if len(edu_parts) > 1 else "University"
-    edu_location = basics.get("location") or "India"
     grad_year = basics.get("graduation_year") or "2022 -- 2026"
 
     title = template["title"]
     exp_years = max(1, min(10, experience_years))
 
-    summary = _latex_escape(template["summary"]).replace(
-        _latex_escape("4+"), str(exp_years)
-    ).replace("4+", str(exp_years))
+    summary = (_latex_escape(template["summary"])
+               .replace("{experience_years}", str(exp_years))
+               .replace(_latex_escape("4+"), str(exp_years))
+               .replace("4+", str(exp_years)))
 
     c1_name = basics.get("company_1_name") or "CubexO Software Solutions"
     c1_loc = basics.get("company_1_location") or "Indore, India"
     c1_role = basics.get("company_1_role") or title
 
-    # Filter clients by experience
     all_clients = template.get("clients", [])
     visible = [c for c in all_clients if c["min_years"] <= exp_years]
     visible.sort(key=lambda c: c["position_index"])
@@ -733,41 +757,61 @@ def make_latex_resume(template: dict, basics: dict, experience_years: int = 4) -
     else:
         cubexo_dur = basics.get("company_1_duration") or "Dec 2025 -- Present"
 
-    # Build client sub-blocks inside CubexO
-    client_blocks = []
-    for i, client in enumerate(visible):
-        cname = client["client_name"]
-        cloc = client["client_location"]
-        dur = dates[i]["dur"] if i < len(dates) else ""
-        label = f"Client: {cname} ({cloc})"
-        bullets = _tex_resume_items(client["bullets"])
-        block = (
-            "      \\vspace{2pt}\n"
-            "      \\textbf{" + _latex_escape(label) + "} \\hfill \\textit{" + _latex_escape(dur) + "}\n"
-            "      \\resumeItemListStart\n"
-            + bullets + "\n"
-            "      \\resumeItemListEnd"
-        )
-        client_blocks.append(block)
+    # General experience bullets
+    gen_bullets = _generate_experience_bullets(template)
+    gen_bullets_tex = "\n".join(
+        f"          \\resumeItem{{{_latex_escape(b)}}}"
+        for b in gen_bullets
+    )
 
     exp_section = (
         "  \\resumeSubheading\n"
-        "      {" + _latex_escape(c1_role) + "}{" + _latex_escape(cubexo_dur) + "}\n"
-        "      {" + _latex_escape(c1_name) + "}{" + _latex_escape(c1_loc) + "}\n"
-        + "\n".join(client_blocks)
+        "      {" + _latex_escape(c1_name) + "}{" + _latex_escape(cubexo_dur) + "}\n"
+        "      {" + _latex_escape(c1_role) + "}{" + _latex_escape(c1_loc) + "}\n"
+        "      \\resumeItemListStart\n"
+        + gen_bullets_tex + "\n"
+        "      \\resumeItemListEnd"
     )
+
+    # Project Experience blocks (from client entries)
+    project_blocks = []
+    for i, client in enumerate(visible):
+        dur = dates[i]["dur"] if i < len(dates) else ""
+        bullets_tex = "\n".join(
+            f"          \\resumeItem{{{_latex_escape(b)}}}"
+            for b in client.get("bullets", [])
+        )
+        block = (
+            "  \\resumeSubheading\n"
+            "      {" + _latex_escape(client["client_name"]) + "}{" + _latex_escape(dur) + "}\n"
+            "      {}{}\n"
+            "      \\resumeItemListStart\n"
+            + bullets_tex + "\n"
+            "      \\resumeItemListEnd"
+        )
+        project_blocks.append(block)
+
+    project_section = ""
+    if project_blocks:
+        project_section = (
+            "\\section{Project Experience}\n"
+            "\\resumeSubHeadingList\n"
+            + "\n".join(project_blocks) + "\n"
+            "\\resumeSubHeadingListEnd"
+        )
 
     skills_section = _tex_skill_items(template.get("skills", {}))
 
     esc_name = _latex_escape(name)
+    esc_title = _latex_escape(title)
     esc_email = _latex_escape(email)
     esc_phone = _latex_escape(phone)
+    esc_location = _latex_escape(location)
     esc_linkedin_display = _latex_escape(linkedin)
     esc_github_display = _latex_escape(github)
     esc_portfolio_display = _latex_escape(portfolio)
     esc_edu_degree = _latex_escape(edu_degree)
     esc_edu_institution = _latex_escape(edu_institution)
-    esc_edu_location = _latex_escape(edu_location)
     esc_grad_year = _latex_escape(grad_year)
 
     return f"""\\documentclass[letterpaper,11pt]{{article}}
@@ -819,14 +863,10 @@ def make_latex_resume(template: dict, basics: dict, experience_years: int = 4) -
 \\begin{{document}}
 
 \\begin{{center}}
-  \\textbf{{\\Huge {esc_name}}} \\\\ \\vspace{{8pt}}
-  \\small {esc_phone} \\textbar{{}} \\href{{mailto:{esc_email}}}{{{esc_email}}} \\\\ \\vspace{{4pt}}
-  \\href{{https://{portfolio}}}{{{esc_portfolio_display}}} \\textbar{{}}
-  \\href{{https://{linkedin}}}{{{esc_linkedin_display}}} \\textbar{{}}
-  \\href{{https://{github}}}{{{esc_github_display}}}
+  \\textbf{{\\Huge {esc_name}}} \\\\ \\vspace{{4pt}}
+  {esc_title} \\\\ \\vspace{{4pt}}
+  \\small {esc_location} \\textbar{{}} {esc_phone} \\textbar{{}} \\href{{mailto:{esc_email}}}{{{esc_email}}}
 \\end{{center}}
-
-\\vspace{{10pt}}
 
 \\section*{{Professional Summary}}
 \\vspace{{4pt}}
@@ -837,17 +877,18 @@ def make_latex_resume(template: dict, basics: dict, experience_years: int = 4) -
 {skills_section}
 \\resumeSubHeadingListEnd
 
-\\section{{Experience}}
+\\section{{Professional Experience}}
 \\resumeSubHeadingList
 {exp_section}
 \\resumeSubHeadingListEnd
 
+{project_section}
+
 \\section{{Education}}
 \\resumeSubHeadingList
   \\resumeSubheading
-      {{{esc_edu_institution}}}{{{esc_edu_location}}}
       {{{esc_edu_degree}}}{{{esc_grad_year}}}
+      {{{esc_edu_institution}}}{{}}
 \\resumeSubHeadingListEnd
 
-{_tex_projects_section(template.get("key", ""))}
 \\end{{document}}"""

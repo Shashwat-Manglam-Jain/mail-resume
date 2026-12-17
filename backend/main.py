@@ -42,10 +42,12 @@ import os
 import ssl
 import smtplib
 import logging
+import time
 from io import BytesIO
 from pathlib import Path
 from datetime import datetime
 from typing import List, Optional, Tuple
+from functools import lru_cache
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -70,7 +72,7 @@ from resume_templates import (
     generate_pdf_resume,
     make_latex_resume,
 )
-from message_templates import get_message_template, ACTIVE_ROLE_KEYS
+from message_templates import get_message_template, ACTIVE_ROLE_KEYS, STYLE_OPTIONS
 
 logger = logging.getLogger(__name__)
 
@@ -86,11 +88,32 @@ RESUME_DIR.mkdir(parents=True, exist_ok=True)
 
 from contextlib import asynccontextmanager
 
+def _warm_cache():
+    """Preload profile and active role templates into cache."""
+    try:
+        _get_profile()
+    except Exception:
+        pass
+    ndb = _neon_db_session()
+    if ndb:
+        try:
+            for key in ACTIVE_ROLE_KEYS:
+                try:
+                    t = get_template(key, db=ndb)
+                    if t:
+                        _cache_set(f"template:{key}", t)
+                except Exception:
+                    pass
+        finally:
+            ndb.close()
+    logger.info("Cache warmed: profile + %d role templates", len(ACTIVE_ROLE_KEYS))
+
 @asynccontextmanager
 async def lifespan(application):
     if not IS_VERCEL:
         import threading
         threading.Thread(target=_generate_all_resumes, daemon=True).start()
+        threading.Thread(target=_warm_cache, daemon=True).start()
     yield
 
 app = FastAPI(
@@ -166,9 +189,29 @@ class UpdateCCRequest(BaseModel):
     cc_emails: str = ""
 
 
+# ── Cache ────────────────────────────────────────────────────────────────
+_cache: dict = {}
+_CACHE_TTL = 60  # seconds
+
+def _cache_get(key: str):
+    entry = _cache.get(key)
+    if entry and time.time() - entry[1] < _CACHE_TTL:
+        return entry[0]
+    return None
+
+def _cache_set(key: str, value):
+    _cache[key] = (value, time.time())
+
+def _cache_clear():
+    _cache.clear()
+
+
 # ── Helpers ───────────────────────────────────────────────────────────────
 
 def _get_profile() -> dict:
+    cached = _cache_get("profile")
+    if cached:
+        return cached
     env_profile = {
         "name": os.getenv("YOUR_NAME", ""),
         "email": os.getenv("YOUR_EMAIL", ""),
@@ -199,9 +242,11 @@ def _get_profile() -> dict:
                 for field in env_profile:
                     val = getattr(row, field, "")
                     db_profile[field] = val if val else env_profile[field]
+                _cache_set("profile", db_profile)
                 return db_profile
         except Exception:
             pass
+    _cache_set("profile", env_profile)
     return env_profile
 
 
@@ -257,10 +302,31 @@ def _get_top_skills(role_key: str, count: int = 5) -> str:
     return "modern technologies and tools"
 
 
+def _get_skill_highlights(role_key: str) -> str:
+    """Generate bullet-point skill highlights from role's skill categories."""
+    if not role_key:
+        return ""
+    ndb = _neon_db_session()
+    if not ndb:
+        return ""
+    try:
+        template = get_template(role_key, db=ndb)
+    finally:
+        ndb.close()
+    if not template or not template.get("skills"):
+        return ""
+    lines = []
+    for cat, skills in template["skills"].items():
+        if skills:
+            lines.append("\u2022 {}: {}".format(cat, ", ".join(skills)))
+    return "\n".join(lines)
+
+
 def _compose_message(hr_name: str, company_name: str,
                      role_key: str, custom_subject: str = "",
                      custom_body: str = "",
                      experience_years: int = 4,
+                     template_style: str = "",
                      channel: str = "email") -> Tuple[str, str]:
     if custom_subject and custom_body:
         return custom_subject, custom_body
@@ -270,18 +336,24 @@ def _compose_message(hr_name: str, company_name: str,
     hr_clean = hr_name.strip()
     greeting = f"Hi {hr_clean}," if hr_clean else "Hey there,"
 
+    top_skills = _get_top_skills(role_key)
+    top_skills_list = [s.strip() for s in top_skills.split(",")]
+    top_skills_short = ", ".join(top_skills_list[:3])
+
     replacements = {
         "greeting": greeting,
         "at_company": at_company,
         "role_title": _get_role_title(role_key),
-        "top_skills": _get_top_skills(role_key),
+        "top_skills": top_skills,
+        "top_skills_short": top_skills_short,
+        "skill_highlights": _get_skill_highlights(role_key),
         "your_name": profile["name"] or "Applicant",
         "your_email": profile["email"] or "",
         "your_phone": profile["phone"] or "",
         "experience_years": str(experience_years),
     }
 
-    tmpl = get_message_template(role_key)
+    tmpl = get_message_template(role_key, style=template_style)
     subject = custom_subject if custom_subject else tmpl["subject"].format(**replacements)
     body = custom_body if custom_body else tmpl["body"].format(**replacements)
     return subject, body
@@ -401,6 +473,7 @@ def _send_single_record(record: Record, db: Session) -> dict:
         record.custom_subject,
         record.custom_body,
         experience_years=exp_years,
+        template_style="",
     )
 
     try:
@@ -478,6 +551,7 @@ def update_profile(data: dict = Body(...), neon_db: Session = Depends(_get_neon_
             setattr(row, k, v or "")
     neon_db.commit()
     neon_db.refresh(row)
+    _cache_clear()
     return _get_profile()
 
 
@@ -485,12 +559,24 @@ def update_profile(data: dict = Body(...), neon_db: Session = Depends(_get_neon_
 def get_roles(all: bool = False):
     if not NeonSessionLocal:
         return []
+    cache_key = "roles:all" if all else "roles:active"
+    cached = _cache_get(cache_key)
+    if cached:
+        return cached
     db = NeonSessionLocal()
     try:
         roles = list_templates(db=db)
+        default_key = ACTIVE_ROLE_KEYS[0] if ACTIVE_ROLE_KEYS else ""
+        if default_key and not _cache_get(f"template:{default_key}"):
+            t = get_template(default_key, db=db)
+            if t:
+                _cache_set(f"template:{default_key}", t)
         if all:
+            _cache_set("roles:all", roles)
             return roles
-        return [r for r in roles if r["key"] in ACTIVE_ROLE_KEYS]
+        active = [r for r in roles if r["key"] in ACTIVE_ROLE_KEYS]
+        _cache_set("roles:active", active)
+        return active
     finally:
         db.close()
 
@@ -500,39 +586,76 @@ def message_preview(data: dict = Body(...)):
     role_key = data.get("role_key", "")
     hr_name = data.get("hr_name", "")
     company_name = data.get("company_name", "")
-    role_title = data.get("role_title", "")
+    role_title_input = data.get("role_title", "")
     experience_years = data.get("experience_years", 4)
+    template_style = data.get("template_style", "")
 
     profile = _get_profile()
-    at_company = f" at {company_name}" if company_name.strip() else ""
 
-    if role_title:
-        title = role_title
+    template = None
+    if role_key:
+        template = _cache_get(f"template:{role_key}")
+        if not template:
+            ndb = _neon_db_session()
+            if ndb:
+                try:
+                    template = get_template(role_key, db=ndb)
+                    if template:
+                        _cache_set(f"template:{role_key}", template)
+                finally:
+                    ndb.close()
+
+    if role_title_input:
+        title = role_title_input
+    elif template:
+        title = template["title"]
     elif role_key:
-        title = _get_role_title(role_key)
+        title = role_key.replace("_", " ").title()
     else:
         title = "Professional"
 
+    if template and template.get("skills"):
+        all_skills = [s for vals in template["skills"].values() for s in vals]
+        top_skills = ", ".join(all_skills[:5])
+        highlight_lines = []
+        for cat, skills in template["skills"].items():
+            if skills:
+                highlight_lines.append("\u2022 {}: {}".format(cat, ", ".join(skills)))
+        skill_highlights = "\n".join(highlight_lines)
+    else:
+        top_skills = "modern technologies and tools"
+        skill_highlights = ""
+
+    at_company = f" at {company_name}" if company_name.strip() else ""
     hr_clean = hr_name.strip()
     greeting = f"Hi {hr_clean}," if hr_clean else "Hey there,"
+    top_skills_list = [s.strip() for s in top_skills.split(",")]
+    top_skills_short = ", ".join(top_skills_list[:3])
 
     replacements = {
         "greeting": greeting,
         "at_company": at_company,
         "role_title": title,
-        "top_skills": _get_top_skills(role_key) if role_key else "modern technologies and tools",
+        "top_skills": top_skills,
+        "top_skills_short": top_skills_short,
+        "skill_highlights": skill_highlights,
         "your_name": profile["name"] or "Applicant",
         "your_email": profile["email"] or "",
         "your_phone": profile["phone"] or "",
         "experience_years": str(experience_years),
     }
 
-    tmpl = get_message_template(role_key)
+    tmpl = get_message_template(role_key, style=template_style)
 
     return {
         "subject": tmpl["subject"].format(**replacements),
         "body": tmpl["body"].format(**replacements),
     }
+
+
+@app.get("/template-styles")
+def get_template_styles():
+    return STYLE_OPTIONS
 
 
 @app.get("/roles/{role_key}")
@@ -1111,6 +1234,7 @@ async def send_direct(
     experience_years: int = Form(4),
     custom_subject: str = Form(""),
     custom_body: str = Form(""),
+    template_style: str = Form(""),
     resume_file: Optional[UploadFile] = File(None),
 ):
     to_email = to_email.strip()
@@ -1134,6 +1258,7 @@ async def send_direct(
         hr_name, company_name, role_key,
         custom_subject, custom_body,
         experience_years=experience_years,
+        template_style=template_style,
     )
 
     name_slug = (profile.get("name") or "Resume").replace(" ", "_")

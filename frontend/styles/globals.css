@@ -1441,6 +1441,29 @@ td {
   gap: 6px;
 }
 
+/* ── Settings Page ─────────────────────────────────────────────────── */
+
+.settings-page {
+  max-width: 760px;
+}
+
+.settings-section-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 20px 0 12px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.settings-section-label:first-of-type {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
 /* ── Responsive ────────────────────────────────────────────────────── */
 
 @media (max-width: 768px) {

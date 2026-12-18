@@ -76,7 +76,7 @@ TEMPLATE_STYLES = {
             "I'm reaching out regarding {role_title} opportunities{at_company}. "
             "I have {experience_years} years of experience building and "
             "maintaining production applications.\n\n"
-            "Quick overview:\n"
+            "Quick overview:\n\n"
             "{skill_highlights}\n\n"
             "Resume attached. Happy to chat if there's a fit.\n\n"
             "Thanks,\n"

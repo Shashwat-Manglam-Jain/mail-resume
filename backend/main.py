@@ -508,26 +508,47 @@ def _is_skill_line(line: str) -> bool:
 
 
 def _plain_to_html(body: str) -> str:
-    """Convert plain-text email body to responsive HTML with bold labels."""
+    """Convert plain-text email body to responsive HTML."""
     import html as _html
     lines = body.split("\n")
     html_parts = []
     in_list = False
-    for line in lines:
+    prev_skill = False
+    for i, line in enumerate(lines):
         escaped = _html.escape(line)
-        if _is_skill_line(line):
-            if not in_list:
-                in_list = True
+        is_skill = _is_skill_line(line)
+        next_line = lines[i + 1] if i + 1 < len(lines) else ""
+        next_is_skill = _is_skill_line(next_line) if next_line.strip() else False
+        if is_skill:
             parts = escaped.split(":", 1)
-            html_parts.append(
-                f'<p style="margin:4px 0 4px 16px"><b>{parts[0]}:</b>{parts[1]}</p>'
-            )
+            if prev_skill or next_is_skill:
+                if not in_list:
+                    html_parts.append(
+                        '<ul style="margin:8px 0;padding-left:24px">')
+                    in_list = True
+                html_parts.append(
+                    f'<li style="margin-bottom:6px">'
+                    f'<b>{parts[0]}:</b>{parts[1]}</li>')
+            else:
+                if in_list:
+                    html_parts.append("</ul>")
+                    in_list = False
+                html_parts.append(
+                    f'<p style="margin:4px 0 4px 16px">'
+                    f'<b>{parts[0]}:</b>{parts[1]}</p>')
+            prev_skill = True
         else:
-            in_list = False
+            if in_list:
+                html_parts.append("</ul>")
+                in_list = False
+            prev_skill = False
             if not line.strip():
                 html_parts.append("<br>")
             else:
-                html_parts.append(f"<p style='margin:0 0 4px 0'>{escaped}</p>")
+                html_parts.append(
+                    f"<p style='margin:0 0 4px 0'>{escaped}</p>")
+    if in_list:
+        html_parts.append("</ul>")
     body_html = "\n".join(html_parts)
     return (
         '<!DOCTYPE html><html><head><meta charset="utf-8">'

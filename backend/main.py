@@ -366,7 +366,7 @@ def _get_skill_highlights(role_key: str) -> str:
     lines = []
     for cat, skills in template["skills"].items():
         if skills and cat.lower() != "tools":
-            lines.append("  - {}: {}".format(cat, ", ".join(skills[:4])))
+            lines.append("{}: {}".format(cat, ", ".join(skills[:4])))
     return "\n".join(lines)
 
 
@@ -683,7 +683,7 @@ def message_preview(data: dict = Body(...)):
         highlight_lines = []
         for cat, skills in template["skills"].items():
             if skills and cat.lower() != "tools":
-                highlight_lines.append("  - {}: {}".format(cat, ", ".join(skills[:4])))
+                highlight_lines.append("{}: {}".format(cat, ", ".join(skills[:4])))
         skill_highlights = "\n".join(highlight_lines)
     else:
         top_skills = "modern technologies and tools"

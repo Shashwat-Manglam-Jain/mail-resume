@@ -520,29 +520,36 @@ def _plain_to_html(body: str) -> str:
 def _send_email(to_email: str, subject: str, body: str,
                 pdf_bytes: bytes, pdf_filename: str,
                 cc_emails: Optional[List[str]] = None):
+    from email.mime.multipart import MIMEMultipart
+    from email.mime.text import MIMEText
+    from email.mime.base import MIMEBase
+    from email import encoders
+
     host, port, user, password, sender = _get_smtp_settings()
 
-    msg = EmailMessage()
+    msg = MIMEMultipart("mixed")
     msg["Subject"] = subject
     msg["From"] = sender
     msg["To"] = to_email
     if cc_emails:
         msg["Cc"] = ", ".join(cc_emails)
-    msg.set_content(body)
-    msg.add_alternative(_plain_to_html(body), subtype="html")
 
-    msg.add_attachment(
-        pdf_bytes,
-        maintype="application",
-        subtype="pdf",
-        filename=pdf_filename,
-    )
+    alt = MIMEMultipart("alternative")
+    alt.attach(MIMEText(body, "plain", "utf-8"))
+    alt.attach(MIMEText(_plain_to_html(body), "html", "utf-8"))
+    msg.attach(alt)
+
+    attachment = MIMEBase("application", "pdf")
+    attachment.set_payload(pdf_bytes)
+    encoders.encode_base64(attachment)
+    attachment.add_header("Content-Disposition", "attachment", filename=pdf_filename)
+    msg.attach(attachment)
 
     context = ssl.create_default_context()
     with smtplib.SMTP_SSL(host, port, context=context, timeout=30) as server:
         server.login(user, password)
         all_recipients = [to_email] + (cc_emails or [])
-        server.send_message(msg, to_addrs=all_recipients)
+        server.sendmail(sender, all_recipients, msg.as_string())
 
 
 

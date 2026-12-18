@@ -500,12 +500,13 @@ def _generate_experience_bullets(template: dict) -> list:
     return bullets
 
 
-def generate_pdf_resume(role_key: str, profile: dict, db, experience_years: int = 4) -> bytes:
+def generate_pdf_resume(role_key: str, profile: dict, db, experience_years: int = 4, template: dict = None) -> bytes:
     """
     Generate an ATS-friendly PDF resume matching the Professional Experience +
     Project Experience layout.
     """
-    template = get_template(role_key, db=db)
+    if not template:
+        template = get_template(role_key, db=db)
     if not template:
         raise ValueError(f"Unknown role key: {role_key}")
 

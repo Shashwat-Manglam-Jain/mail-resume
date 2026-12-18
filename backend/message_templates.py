@@ -13,12 +13,14 @@ ACTIVE_ROLE_KEYS = [
 ]
 
 EMAIL_FRIENDLY_TITLES = {
-    "ai_ml_engineer": "Software Developer",
-    "data_engineer": "Software Developer",
-    "data_scientist": "Software Developer",
-    "data_analyst_bi": "Software Developer",
-    "cloud_devops_engineer": "Software Developer",
-    "qa_testing": "Software Developer",
+    "python_developer": "Python Developer",
+    "ai_ml_engineer": "Python Backend Developer",
+    "data_engineer": "Data Engineer",
+    "data_scientist": "Data Scientist",
+    "data_analyst_bi": "Data Analyst",
+    "cloud_devops_engineer": "DevOps Engineer",
+    "qa_testing": "QA Engineer",
+    "software_engineer": "Software Engineer",
     "seo_digital_marketing": "Digital Marketing Specialist",
 }
 

@@ -461,9 +461,17 @@ def _get_resume_for_send(role_key: str, experience_years: int = 4) -> bytes:
     try:
         return generate_pdf_resume(role_key, profile, db=ndb,
                                    experience_years=experience_years)
+    except Exception:
+        pass
     finally:
         if ndb:
             ndb.close()
+    cached_tmpl = _get_cached_template(role_key)
+    if cached_tmpl:
+        return generate_pdf_resume(role_key, profile, db=None,
+                                   experience_years=experience_years,
+                                   template=cached_tmpl)
+    raise ValueError(f"Cannot generate resume: DB unreachable and no cached template for {role_key}")
 
 
 

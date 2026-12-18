@@ -508,136 +508,73 @@ def _is_skill_line(line: str) -> bool:
 
 
 def _plain_to_html(body: str) -> str:
-    """Convert plain-text email body to professional HTML using premailer."""
+    """Convert plain-text email body to responsive HTML using MJML."""
     import html as _html
-    from premailer import transform
+    from mjml import mjml_to_html
 
     lines = body.split("\n")
-    html_parts = []
-    in_list = False
-    prev_was_skill = False
+    sections = []
+    skill_buf = []
 
-    for i, line in enumerate(lines):
+    def _flush_skills():
+        if not skill_buf:
+            return
+        items = []
+        for label, value in skill_buf:
+            items.append(
+                f'<li style="margin-bottom:8px">'
+                f'<b>{label}:</b> {value}</li>')
+        sections.append(
+            '<mj-text font-size="14px" color="#222" line-height="1.8" '
+            'padding="0 25px 0 25px">'
+            '<ul style="list-style-type:disc;padding-left:20px;margin:6px 0">'
+            + "\n".join(items)
+            + '</ul></mj-text>')
+        skill_buf.clear()
+
+    for line in lines:
         escaped = _html.escape(line)
-        is_skill = _is_skill_line(line)
-        next_line = lines[i + 1] if i + 1 < len(lines) else ""
-        next_is_skill = _is_skill_line(next_line) if next_line.strip() else False
-
-        if is_skill:
+        if _is_skill_line(line):
             parts = escaped.split(":", 1)
             label = parts[0].strip()
             value = parts[1].strip() if len(parts) > 1 else ""
-            if prev_was_skill or next_is_skill:
-                if not in_list:
-                    html_parts.append(
-                        '<table class="skill-table" cellpadding="0" '
-                        'cellspacing="0" border="0" width="100%">')
-                    in_list = True
-                html_parts.append(
-                    '<tr>'
-                    f'<td class="skill-label">{label}</td>'
-                    f'<td class="skill-value">{value}</td>'
-                    '</tr>')
-            else:
-                if in_list:
-                    html_parts.append('</table>')
-                    in_list = False
-                html_parts.append(
-                    f'<p class="skill-single">'
-                    f'<strong>{label}:</strong> {value}</p>')
-            prev_was_skill = True
+            skill_buf.append((label, value))
+            continue
+
+        _flush_skills()
+        stripped = line.strip()
+        if not stripped:
+            sections.append(
+                '<mj-text font-size="1px" padding="6px 25px 6px 25px">'
+                '&nbsp;</mj-text>')
+        elif any(stripped.startswith(w) for w in
+                 ("Key Highlights", "Here is a quick")):
+            sections.append(
+                f'<mj-text font-size="14px" font-weight="bold" '
+                f'color="#111" padding="4px 25px 4px 25px">'
+                f'{escaped}</mj-text>')
         else:
-            if in_list:
-                html_parts.append('</table>')
-                in_list = False
-            prev_was_skill = False
-            stripped = line.strip()
-            if not stripped:
-                html_parts.append('<div class="spacer"></div>')
-            elif stripped.startswith(("Regards,", "Best regards,")):
-                html_parts.append(f'<p class="closing">{escaped}</p>')
-            elif any(stripped.startswith(w) for w in
-                     ("Key Highlights", "Here is a quick")):
-                html_parts.append(f'<p class="section-heading">{escaped}</p>')
-            else:
-                html_parts.append(f'<p class="body-text">{escaped}</p>')
-    if in_list:
-        html_parts.append('</table>')
+            sections.append(
+                f'<mj-text font-size="14px" color="#222" '
+                f'line-height="1.6" padding="1px 25px 1px 25px">'
+                f'{escaped}</mj-text>')
 
-    body_html = "\n".join(html_parts)
+    _flush_skills()
 
-    raw_html = f'''<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<style>
-body {{
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 14px;
-    line-height: 1.6;
-    color: #222222;
-    margin: 0;
-    padding: 0;
-    background-color: #ffffff;
-}}
-.email-container {{
-    max-width: 600px;
-    padding: 20px;
-}}
-.body-text {{
-    margin: 0 0 2px 0;
-    font-size: 14px;
-    color: #222222;
-}}
-.spacer {{
-    height: 14px;
-}}
-.section-heading {{
-    margin: 8px 0 6px 0;
-    font-size: 14px;
-    font-weight: bold;
-    color: #111111;
-}}
-.closing {{
-    margin: 0 0 2px 0;
-    font-size: 14px;
-    color: #222222;
-}}
-.skill-table {{
-    margin: 6px 0 6px 16px;
-    font-size: 14px;
-}}
-.skill-table td {{
-    padding: 4px 0;
-    vertical-align: top;
-}}
-.skill-label {{
-    font-weight: bold;
-    white-space: nowrap;
-    padding-right: 8px;
-    color: #111111;
-}}
-.skill-value {{
-    color: #333333;
-}}
-.skill-single {{
-    margin: 6px 0 6px 16px;
-    font-size: 14px;
-}}
-.skill-single strong {{
-    color: #111111;
-}}
-</style>
-</head>
-<body>
-<div class="email-container">
-{body_html}
-</div>
-</body>
-</html>'''
+    mjml_src = (
+        '<mjml>'
+        '<mj-body background-color="#ffffff">'
+        '<mj-section padding="10px 0">'
+        '<mj-column>'
+        + "\n".join(sections)
+        + '</mj-column>'
+        '</mj-section>'
+        '</mj-body>'
+        '</mjml>'
+    )
 
-    return transform(raw_html, remove_classes=True)
+    result = mjml_to_html(mjml_src)
+    return result.html
 
 
 def _send_email(to_email: str, subject: str, body: str,

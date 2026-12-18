@@ -35,7 +35,7 @@ def get_email_title(role_key: str, db_title: str) -> str:
 
 TEMPLATE_STYLES = {
     "simple": {
-        "label": "Simple (Saharsh)",
+        "label": "Simple",
         "email_subject": "Application for {role_title} Position",
         "email_body": (
             "Hello Team,\n\n"
@@ -52,7 +52,7 @@ TEMPLATE_STYLES = {
         ),
     },
     "highlights": {
-        "label": "Highlights (Saharsh)",
+        "label": "With Highlights",
         "email_subject": "Application for {role_title} Position",
         "email_body": (
             "Hello Team,\n\n"
@@ -73,7 +73,7 @@ TEMPLATE_STYLES = {
         ),
     },
     "professional": {
-        "label": "Simple (Mohit)",
+        "label": "Professional",
         "email_subject": "{role_title} | {experience_years} Years | {top_skills_short}",
         "email_body": (
             "Hello Hiring Team,\n\n"
@@ -90,7 +90,7 @@ TEMPLATE_STYLES = {
         ),
     },
     "key_highlights": {
-        "label": "Highlights (Mohit)",
+        "label": "Key Highlights",
         "email_subject": "{role_title} | {experience_years} Years | {top_skills_short}",
         "email_body": (
             "Hi,\n\n"

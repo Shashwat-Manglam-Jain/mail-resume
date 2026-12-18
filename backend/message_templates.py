@@ -1,6 +1,6 @@
 """
-Email template styles — simple, clean templates matching professional
-cold outreach patterns. Four styles: simple, formal, highlights, direct.
+Email template styles — dynamic templates that adapt content
+based on the selected role. Nine styles available.
 """
 
 ACTIVE_ROLE_KEYS = [
@@ -24,6 +24,85 @@ EMAIL_FRIENDLY_TITLES = {
     "seo_digital_marketing": "Digital Marketing Specialist",
 }
 
+ROLE_DOMAIN_TEXT = {
+    "python_developer": (
+        "Python development, REST API engineering, and backend services"
+    ),
+    "ai_ml_engineer": (
+        "Python backend engineering, REST API development, and "
+        "asynchronous, event-driven workflows, along with AI/GenAI integrations"
+    ),
+    "data_engineer": (
+        "data engineering, ETL pipelines, PySpark/data processing, "
+        "and cloud data services"
+    ),
+    "data_scientist": (
+        "data science, statistical modeling, machine learning, "
+        "and data analysis"
+    ),
+    "data_analyst_bi": (
+        "data analysis, business intelligence, reporting, "
+        "and dashboard development"
+    ),
+    "cloud_devops_engineer": (
+        "cloud infrastructure, CI/CD pipelines, containerization, "
+        "and DevOps automation"
+    ),
+    "qa_testing": (
+        "quality assurance, test automation, and software testing"
+    ),
+    "software_engineer": (
+        "software development, system design, and building "
+        "scalable applications"
+    ),
+    "seo_digital_marketing": (
+        "digital marketing, SEO optimization, content strategy, "
+        "and analytics"
+    ),
+}
+
+ROLE_SUMMARY_TEXT = {
+    "python_developer": (
+        "building and maintaining scalable backend services, "
+        "REST APIs, and Python-based applications"
+    ),
+    "ai_ml_engineer": (
+        "building scalable backend systems, REST APIs, and "
+        "AI/GenAI integration POCs with tool-integrated workflows"
+    ),
+    "data_engineer": (
+        "designing and maintaining data pipelines, ETL workflows, "
+        "and cloud-based data infrastructure"
+    ),
+    "data_scientist": (
+        "building ML models, statistical analysis, and "
+        "data-driven decision making"
+    ),
+    "data_analyst_bi": (
+        "data analysis, dashboard development, and "
+        "business intelligence reporting"
+    ),
+    "cloud_devops_engineer": (
+        "managing cloud infrastructure, CI/CD pipelines, "
+        "and container orchestration"
+    ),
+    "qa_testing": (
+        "test automation, quality assurance, and "
+        "building reliable testing frameworks"
+    ),
+    "software_engineer": (
+        "designing and maintaining scalable applications, "
+        "REST APIs, and production systems"
+    ),
+    "seo_digital_marketing": (
+        "SEO optimization, content marketing, and "
+        "digital campaign management"
+    ),
+}
+
+DEFAULT_DOMAIN = "software development and modern technologies"
+DEFAULT_SUMMARY = "building and maintaining scalable applications and production systems"
+
 
 def get_email_title(role_key: str, db_title: str) -> str:
     """Return a clean, human-sounding title for emails."""
@@ -33,6 +112,15 @@ def get_email_title(role_key: str, db_title: str) -> str:
         return db_title.split(" -- ")[0]
     return db_title
 
+
+def get_role_domain(role_key: str) -> str:
+    return ROLE_DOMAIN_TEXT.get(role_key, DEFAULT_DOMAIN)
+
+
+def get_role_summary(role_key: str) -> str:
+    return ROLE_SUMMARY_TEXT.get(role_key, DEFAULT_SUMMARY)
+
+
 TEMPLATE_STYLES = {
     "simple": {
         "label": "Simple",
@@ -41,8 +129,8 @@ TEMPLATE_STYLES = {
             "Hello Team,\n\n"
             "I came across your requirement for a {role_title}{at_company} "
             "on LinkedIn and I am interested in the opportunity.\n\n"
-            "I have {experience_years}+ years of experience as a {role_title}, "
-            "along with good knowledge of frameworks such as "
+            "I have {experience_years}+ years of experience in "
+            "{role_domain}, along with good knowledge of "
             "{top_skills_short}. I am open to remote opportunities and "
             "available to join immediately.\n\n"
             "Please find my CV attached for your review. Let me know when "
@@ -58,8 +146,8 @@ TEMPLATE_STYLES = {
             "Hello Team,\n\n"
             "I came across your {role_title} opening on LinkedIn and would "
             "like to express my interest in the opportunity.\n\n"
-            "I have {experience_years}+ years of experience in backend "
-            "development, primarily working with {top_skills_short}.\n\n"
+            "I have {experience_years}+ years of experience in "
+            "{role_domain}, primarily working with {top_skills_short}.\n\n"
             "Here is a quick overview of my experience:\n\n"
             "{skill_highlights}\n\n"
             "I am currently open to remote opportunities and available to "
@@ -78,10 +166,10 @@ TEMPLATE_STYLES = {
         "email_body": (
             "Hello Hiring Team,\n\n"
             "I'm exploring new opportunities as a {role_title}.\n\n"
-            "With {experience_years} years of experience in {top_skills}, "
-            "and backend development, along with exposure to Generative AI "
-            "and LLM integrations, I believe my profile could be a good "
-            "fit for relevant openings.\n\n"
+            "With {experience_years} years of experience in "
+            "{role_domain}, working with {top_skills}, "
+            "I believe my profile could be a good fit for relevant "
+            "openings.\n\n"
             "Please find my resume attached. I'd be happy to connect and "
             "discuss suitable opportunities.\n\n"
             "Regards,\n"
@@ -97,8 +185,7 @@ TEMPLATE_STYLES = {
             "I hope you are doing well.\n\n"
             "I am reaching out to express my interest in {role_title} "
             "opportunities{at_company}. I bring around {experience_years} "
-            "years of experience designing and maintaining scalable web "
-            "applications, REST APIs, and cloud-based backend services.\n\n"
+            "years of experience in {role_summary}.\n\n"
             "Key Highlights of My Profile:\n\n"
             "{category_highlights}\n\n"
             "I have attached my updated resume for your review. I would "
@@ -119,7 +206,7 @@ TEMPLATE_STYLES = {
             "I hope you are doing well.\n\n"
             "I am sharing my resume for suitable {role_title} "
             "opportunities{at_company}. I have around {experience_years} years "
-            "of experience in software development, with expertise in "
+            "of experience in {role_domain}, with expertise in "
             "{top_skills}.\n\n"
             "I would appreciate it if you could review my profile and "
             "consider me for any relevant openings.\n\n"
@@ -139,7 +226,8 @@ TEMPLATE_STYLES = {
             "{greeting}\n\n"
             "I came across the {role_title} position{at_company} and I'm "
             "interested in applying.\n\n"
-            "With {experience_years} years of experience in {top_skills}, "
+            "With {experience_years} years of experience in "
+            "{role_domain}, working with {top_skills}, "
             "I've been building production systems and I'm actively looking "
             "for the right opportunity.\n\n"
             "I've attached my resume. If there's a fit, I'd appreciate the "
@@ -156,13 +244,13 @@ TEMPLATE_STYLES = {
             "{greeting}\n\n"
             "I came across your LinkedIn post about the {role_title} "
             "opportunity{at_company} and would like to learn more.\n\n"
-            "I have around {experience_years} years of software development "
-            "experience, primarily in {top_skills}.\n\n"
+            "I have around {experience_years} years of experience in "
+            "{role_domain}. My experience includes {top_skills}.\n\n"
             "Could you please share the detailed job description, "
             "company/project profile, and information about the application "
-            "process? I would also appreciate confirmation of international "
-            "eligibility and clarification on the required hands-on "
-            "experience, as well as the expected task availability.\n\n"
+            "process? I would also appreciate clarification on the required "
+            "hands-on experience, as well as the expected task "
+            "availability.\n\n"
             "If my background is a potential fit, I would be happy to share "
             "my resume for your review.\n\n"
             "Best regards,\n"
@@ -178,8 +266,8 @@ TEMPLATE_STYLES = {
         "email_body": (
             "{greeting}\n\n"
             "I'm interested in the {role_title} opportunity{at_company}. "
-            "I have {experience_years}+ years of overall software engineering "
-            "experience with {top_skills}.\n\n"
+            "I have {experience_years}+ years of experience in "
+            "{role_domain}, working with {top_skills}.\n\n"
             "I can share my resume if the profile may be relevant. For "
             "privacy, I would prefer to provide personal documents only "
             "through a verified, secure onboarding process after the "
@@ -195,9 +283,7 @@ TEMPLATE_STYLES = {
             "{greeting}\n\n"
             "I'm interested in the {role_title} opportunity{at_company}. "
             "I have {experience_years}+ years of experience in "
-            "{top_skills_short}, REST APIs, enterprise integrations and "
-            "backend development, along with hands-on exposure to "
-            "GenAI/LLM integration POCs and tool-integrated workflows.\n\n"
+            "{role_domain}, working with {top_skills_short}.\n\n"
             "I'd be happy to share my profile if there is a fit.\n\n"
             "Regards,\n"
             "{your_name}"
@@ -212,7 +298,7 @@ STYLE_OPTIONS = [
 DEFAULT_STYLE = "highlights"
 
 
-def get_message_template(role_key: str = "", style: str = "", channel: str = "email") -> dict:
+def get_message_template(style: str = "") -> dict:
     """Return {"subject": str, "body": str} for the given style."""
     s = style if style in TEMPLATE_STYLES else DEFAULT_STYLE
     tmpl = TEMPLATE_STYLES[s]

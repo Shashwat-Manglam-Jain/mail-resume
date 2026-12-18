@@ -72,7 +72,10 @@ from resume_templates import (
     generate_pdf_resume,
     make_latex_resume,
 )
-from message_templates import get_message_template, get_email_title, ACTIVE_ROLE_KEYS, STYLE_OPTIONS
+from message_templates import (
+    get_message_template, get_email_title, get_role_domain, get_role_summary,
+    ACTIVE_ROLE_KEYS, STYLE_OPTIONS,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -413,6 +416,8 @@ def _compose_message(hr_name: str, company_name: str,
         "greeting": greeting,
         "at_company": at_company,
         "role_title": role_title,
+        "role_domain": get_role_domain(role_key),
+        "role_summary": get_role_summary(role_key),
         "your_role_title": f"Senior {role_title}" if role_title else "Senior Software Engineer",
         "top_skills": top_skills,
         "top_skills_short": top_skills_short,
@@ -424,7 +429,7 @@ def _compose_message(hr_name: str, company_name: str,
         "experience_years": str(experience_years),
     }
 
-    tmpl = get_message_template(role_key, style=template_style)
+    tmpl = get_message_template(style=template_style)
     subject = custom_subject if custom_subject else tmpl["subject"].format(**replacements)
     body = custom_body if custom_body else tmpl["body"].format(**replacements)
     return subject, body
@@ -870,6 +875,8 @@ def message_preview(data: dict = Body(...)):
         "greeting": greeting,
         "at_company": at_company,
         "role_title": title,
+        "role_domain": get_role_domain(role_key),
+        "role_summary": get_role_summary(role_key),
         "your_role_title": f"Senior {title}" if title else "Senior Software Engineer",
         "top_skills": top_skills,
         "top_skills_short": top_skills_short,
@@ -881,7 +888,7 @@ def message_preview(data: dict = Body(...)):
         "experience_years": str(experience_years),
     }
 
-    tmpl = get_message_template(role_key, style=template_style)
+    tmpl = get_message_template(style=template_style)
 
     return {
         "subject": tmpl["subject"].format(**replacements),

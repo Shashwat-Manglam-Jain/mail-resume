@@ -507,14 +507,31 @@ def _is_skill_line(line: str) -> bool:
     return not any(line.startswith(w) for w in skip)
 
 
+def _linkify(text: str) -> str:
+    """Turn phone numbers and emails into clickable links."""
+    import re
+    text = re.sub(
+        r'(\+?\d[\d\s\-]{8,}\d)',
+        lambda m: f'<a href="tel:{m.group(1).replace(" ","")}" '
+                  f'style="color:#1a73e8;text-decoration:none">{m.group(1)}</a>',
+        text)
+    text = re.sub(
+        r'([\w.+-]+@[\w-]+\.[\w.-]+)',
+        lambda m: f'<a href="mailto:{m.group(1)}" '
+                  f'style="color:#1a73e8;text-decoration:none">{m.group(1)}</a>',
+        text)
+    return text
+
+
 def _plain_to_html(body: str) -> str:
-    """Convert plain-text email body to responsive HTML using MJML."""
+    """Convert plain-text email body to professional HTML using MJML."""
     import html as _html
     from mjml import mjml_to_html
 
     lines = body.split("\n")
     sections = []
     skill_buf = []
+    in_signature = False
 
     def _flush_skills():
         if not skill_buf:
@@ -532,9 +549,11 @@ def _plain_to_html(body: str) -> str:
             + '</ul></mj-text>')
         skill_buf.clear()
 
-    for line in lines:
+    for i, line in enumerate(lines):
         escaped = _html.escape(line)
-        if _is_skill_line(line):
+        stripped = line.strip()
+
+        if _is_skill_line(line) and not in_signature:
             parts = escaped.split(":", 1)
             label = parts[0].strip()
             value = parts[1].strip() if len(parts) > 1 else ""
@@ -542,8 +561,31 @@ def _plain_to_html(body: str) -> str:
             continue
 
         _flush_skills()
-        stripped = line.strip()
-        if not stripped:
+
+        if stripped in ("Regards,", "Best regards,"):
+            in_signature = True
+            sections.append(
+                f'<mj-text font-size="14px" color="#222" '
+                f'padding="1px 25px 1px 25px">{escaped}</mj-text>')
+        elif in_signature and not stripped:
+            continue
+        elif in_signature:
+            linked = _linkify(escaped)
+            prev_stripped = lines[i - 1].strip() if i > 0 else ""
+            if prev_stripped in ("Regards,", "Best regards,", ""):
+                sections.append(
+                    f'<mj-text font-size="14px" font-weight="bold" '
+                    f'color="#111" padding="1px 25px 1px 25px">'
+                    f'{linked}</mj-text>')
+            elif "|" in stripped or "@" in stripped or "+" in stripped:
+                sections.append(
+                    f'<mj-text font-size="13px" color="#555" '
+                    f'padding="0 25px 0 25px">{linked}</mj-text>')
+            else:
+                sections.append(
+                    f'<mj-text font-size="13px" color="#444" '
+                    f'padding="0 25px 0 25px">{linked}</mj-text>')
+        elif not stripped:
             sections.append(
                 '<mj-text font-size="1px" padding="6px 25px 6px 25px">'
                 '&nbsp;</mj-text>')

@@ -9,3 +9,4 @@ fpdf2
 psycopg2-binary
 dnspython
 alembic
+premailer

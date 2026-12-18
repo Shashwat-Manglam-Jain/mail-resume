@@ -356,18 +356,24 @@ def _get_top_skills(role_key: str, count: int = 5) -> str:
     return "modern technologies and tools"
 
 
-def _get_skill_highlights(role_key: str) -> str:
-    """Generate skill highlights from role's skill categories."""
+def _get_skill_highlights(role_key: str, experience_years: int = 4) -> str:
+    """Generate skill highlights in 'Skill: X+ years' format."""
     if not role_key:
         return ""
     template = _get_cached_template(role_key)
     if not template or not template.get("skills"):
         return ""
-    lines = []
+    all_skills = []
     for cat, skills in template["skills"].items():
         if skills and cat.lower() != "tools":
-            lines.append("{}: {}".format(cat, ", ".join(skills[:4])))
-    return "\n".join(lines)
+            all_skills.extend(skills[:2])
+    top = list(dict.fromkeys(all_skills))[:6]
+    secondary_years = max(1, experience_years - 2)
+    lines = [f"Total Experience: {experience_years}+ years"]
+    for i, skill in enumerate(top):
+        yrs = experience_years if i < 3 else secondary_years
+        lines.append(f"{skill}: {yrs}+ years")
+    return "\n\n".join(lines)
 
 
 def _compose_message(hr_name: str, company_name: str,
@@ -394,7 +400,7 @@ def _compose_message(hr_name: str, company_name: str,
         "role_title": get_email_title(role_key, _get_role_title(role_key)),
         "top_skills": top_skills,
         "top_skills_short": top_skills_short,
-        "skill_highlights": _get_skill_highlights(role_key),
+        "skill_highlights": _get_skill_highlights(role_key, experience_years),
         "your_name": profile["name"] or "Applicant",
         "your_email": profile["email"] or "",
         "your_phone": profile["phone"] or "",
@@ -477,17 +483,17 @@ def _get_resume_for_send(role_key: str, experience_years: int = 4) -> bytes:
 
 
 def _is_skill_line(line: str) -> bool:
-    """Check if a line looks like 'Category: skill1, skill2'."""
+    """Check if a line looks like 'Skill: X+ years' or 'Category: skill1, skill2'."""
     if ":" not in line or line.endswith(":"):
         return False
     skip = ("Hi", "Hello", "Dear", "Hey", "I ", "With", "Please", "Looking",
             "Resume", "Thanks", "Best", "Regards", "I'", "My ", "Thank",
-            "Key ", "Quick")
+            "Key ", "Quick", "Here ")
     return not any(line.startswith(w) for w in skip)
 
 
 def _plain_to_html(body: str) -> str:
-    """Convert plain-text email body to responsive HTML with bullet lists."""
+    """Convert plain-text email body to responsive HTML with bold labels."""
     import html as _html
     lines = body.split("\n")
     html_parts = []
@@ -496,22 +502,17 @@ def _plain_to_html(body: str) -> str:
         escaped = _html.escape(line)
         if _is_skill_line(line):
             if not in_list:
-                html_parts.append('<ul style="margin:8px 0;padding-left:24px">')
                 in_list = True
             parts = escaped.split(":", 1)
             html_parts.append(
-                f'<li style="margin-bottom:6px"><b>{parts[0]}:</b>{parts[1]}</li>'
+                f'<p style="margin:4px 0 4px 16px"><b>{parts[0]}:</b>{parts[1]}</p>'
             )
         else:
-            if in_list:
-                html_parts.append("</ul>")
-                in_list = False
+            in_list = False
             if not line.strip():
                 html_parts.append("<br>")
             else:
                 html_parts.append(f"<p style='margin:0 0 4px 0'>{escaped}</p>")
-    if in_list:
-        html_parts.append("</ul>")
     body_html = "\n".join(html_parts)
     return (
         '<!DOCTYPE html><html><head><meta charset="utf-8">'
@@ -745,11 +746,17 @@ def message_preview(data: dict = Body(...)):
     if template and template.get("skills"):
         all_skills = [s for vals in template["skills"].values() for s in vals]
         top_skills = ", ".join(all_skills[:5])
-        highlight_lines = []
+        flat = []
         for cat, skills in template["skills"].items():
             if skills and cat.lower() != "tools":
-                highlight_lines.append("{}: {}".format(cat, ", ".join(skills[:4])))
-        skill_highlights = "\n".join(highlight_lines)
+                flat.extend(skills[:2])
+        top = list(dict.fromkeys(flat))[:6]
+        secondary_years = max(1, experience_years - 2)
+        highlight_lines = [f"Total Experience: {experience_years}+ years"]
+        for i, skill in enumerate(top):
+            yrs = experience_years if i < 3 else secondary_years
+            highlight_lines.append(f"{skill}: {yrs}+ years")
+        skill_highlights = "\n\n".join(highlight_lines)
     else:
         top_skills = "modern technologies and tools"
         skill_highlights = ""

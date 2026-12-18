@@ -36,17 +36,40 @@ def get_email_title(role_key: str, db_title: str) -> str:
 TEMPLATE_STYLES = {
     "simple": {
         "label": "Simple",
-        "email_subject": "{role_title} | {experience_years} Years | {top_skills_short}",
+        "email_subject": "Application for {role_title} Position",
         "email_body": (
-            "Hello Hiring Team,\n\n"
-            "I'm exploring new opportunities as a {role_title}.\n\n"
-            "With {experience_years} years of experience in {top_skills}, "
-            "I believe my profile could be a good fit for relevant openings.\n\n"
-            "Please find my resume attached. I'd be happy to connect and "
-            "discuss suitable opportunities.\n\n"
-            "Regards,\n"
-            "{your_name}\n"
-            "{your_phone}"
+            "Hello Team,\n\n"
+            "I came across your requirement for a {role_title}{at_company} "
+            "on LinkedIn and I am interested in the opportunity.\n\n"
+            "I have {experience_years}+ years of experience as a {role_title}, "
+            "along with good knowledge of frameworks such as "
+            "{top_skills_short}. I am open to remote opportunities and "
+            "available to join immediately.\n\n"
+            "Please find my CV attached for your review. Let me know when "
+            "we can connect to discuss the role and further details, "
+            "including CTC.\n\n"
+            "Looking forward to hearing from you."
+        ),
+    },
+    "highlights": {
+        "label": "With Highlights",
+        "email_subject": "Application for {role_title} Position",
+        "email_body": (
+            "Hello Team,\n\n"
+            "I came across your {role_title} opening on LinkedIn and would "
+            "like to express my interest in the opportunity.\n\n"
+            "I have {experience_years}+ years of experience in backend "
+            "development, primarily working with {top_skills_short}.\n\n"
+            "Here is a quick overview of my experience:\n\n"
+            "{skill_highlights}\n\n"
+            "I am currently open to remote opportunities and available to "
+            "join immediately.\n\n"
+            "Please find my resume attached for your review. I would be "
+            "happy to connect and discuss the role, along with the "
+            "compensation details (CTC), at your convenience.\n\n"
+            "Looking forward to hearing from you.\n\n"
+            "Best regards,\n"
+            "{your_name}"
         ),
     },
     "formal": {
@@ -68,28 +91,6 @@ TEMPLATE_STYLES = {
             "{role_title}\n"
             "{your_phone}\n"
             "{your_email}"
-        ),
-    },
-    "highlights": {
-        "label": "With Highlights",
-        "email_subject": "{role_title} | {experience_years} Years | {top_skills_short}",
-        "email_body": (
-            "Hi,\n\n"
-            "I hope you are doing well.\n\n"
-            "I am reaching out to express my interest in {role_title} "
-            "opportunities{at_company}. I bring around {experience_years} "
-            "years of experience designing and maintaining scalable "
-            "applications, REST APIs, and backend services.\n\n"
-            "Key Highlights of My Profile:\n\n"
-            "{skill_highlights}\n\n"
-            "I have attached my updated resume for your review. I would "
-            "welcome the opportunity to discuss how my background aligns "
-            "with your team's needs.\n\n"
-            "Thank you for your time and consideration.\n\n"
-            "Best regards,\n"
-            "{your_name}\n"
-            "{role_title}\n"
-            "{your_phone} | {your_email}"
         ),
     },
     "direct": {

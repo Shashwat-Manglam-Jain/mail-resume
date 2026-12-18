@@ -73,15 +73,21 @@ TEMPLATE_STYLES = {
         "email_subject": "{role_title} | {experience_years} Years | {top_skills_short}",
         "email_body": (
             "Hi,\n\n"
-            "I'm reaching out regarding {role_title} opportunities{at_company}. "
-            "I have {experience_years} years of experience building and "
-            "maintaining production applications.\n\n"
-            "My key areas:\n\n"
+            "I hope you are doing well.\n\n"
+            "I am reaching out to express my interest in {role_title} "
+            "opportunities{at_company}. I bring around {experience_years} "
+            "years of experience designing and maintaining scalable "
+            "applications, REST APIs, and backend services.\n\n"
+            "Key Highlights of My Profile:\n\n"
             "{skill_highlights}\n\n"
-            "Resume attached. Happy to chat if there's a fit.\n\n"
-            "Thanks,\n"
+            "I have attached my updated resume for your review. I would "
+            "welcome the opportunity to discuss how my background aligns "
+            "with your team's needs.\n\n"
+            "Thank you for your time and consideration.\n\n"
+            "Best regards,\n"
             "{your_name}\n"
-            "{your_phone}"
+            "{role_title}\n"
+            "{your_phone} | {your_email}"
         ),
     },
     "direct": {
@@ -107,7 +113,7 @@ STYLE_OPTIONS = [
     {"key": k, "label": v["label"]} for k, v in TEMPLATE_STYLES.items()
 ]
 
-DEFAULT_STYLE = "simple"
+DEFAULT_STYLE = "highlights"
 
 
 def get_message_template(role_key: str = "", style: str = "", channel: str = "email") -> dict:

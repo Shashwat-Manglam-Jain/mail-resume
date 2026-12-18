@@ -468,27 +468,49 @@ def _get_resume_for_send(role_key: str, experience_years: int = 4) -> bytes:
 
 
 
+def _is_skill_line(line: str) -> bool:
+    """Check if a line looks like 'Category: skill1, skill2'."""
+    if ":" not in line or line.endswith(":"):
+        return False
+    skip = ("Hi", "Hello", "Dear", "Hey", "I ", "With", "Please", "Looking",
+            "Resume", "Thanks", "Best", "Regards", "I'", "My ", "Thank",
+            "Key ", "Quick")
+    return not any(line.startswith(w) for w in skip)
+
+
 def _plain_to_html(body: str) -> str:
-    """Convert plain-text email body to responsive HTML."""
+    """Convert plain-text email body to responsive HTML with bullet lists."""
     import html as _html
     lines = body.split("\n")
     html_parts = []
+    in_list = False
     for line in lines:
         escaped = _html.escape(line)
-        if ":" in line and not line.startswith(" ") and not any(
-            line.startswith(w) for w in ("Hi", "Hello", "Dear", "Hey", "I ", "With",
-                                         "Please", "Looking", "Resume", "Thanks",
-                                         "Best", "Regards", "I'", "My ", "Thank")
-        ):
+        if _is_skill_line(line):
+            if not in_list:
+                html_parts.append('<ul style="margin:8px 0;padding-left:24px">')
+                in_list = True
             parts = escaped.split(":", 1)
-            escaped = f"<b>{parts[0]}</b>:{parts[1]}"
-        html_parts.append(escaped)
-    body_html = "<br>".join(html_parts)
+            html_parts.append(
+                f'<li style="margin-bottom:6px"><b>{parts[0]}:</b>{parts[1]}</li>'
+            )
+        else:
+            if in_list:
+                html_parts.append("</ul>")
+                in_list = False
+            if not line.strip():
+                html_parts.append("<br>")
+            else:
+                html_parts.append(f"<p style='margin:0 0 4px 0'>{escaped}</p>")
+    if in_list:
+        html_parts.append("</ul>")
+    body_html = "\n".join(html_parts)
     return (
         '<!DOCTYPE html><html><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1.0">'
         '<style>body{font-family:Arial,Helvetica,sans-serif;font-size:14px;'
         'line-height:1.6;color:#222;margin:0;padding:0}'
+        'ul{list-style-type:disc}'
         '</style></head><body>'
         f'<div style="max-width:600px;padding:16px">{body_html}</div>'
         '</body></html>'

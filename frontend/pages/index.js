@@ -7,10 +7,10 @@ const EMPTY_FORM = {
   cc_emails: "",
   hr_name: "",
   company_name: "",
-  role_key: "",
+  role_key: "ai_ml_engineer",
   role_title: "",
   experience_years: 4,
-  template_style: "simple",
+  template_style: "highlights",
   custom_subject: "",
   custom_body: "",
 };
@@ -41,7 +41,7 @@ export default function Home() {
   const [uploadedResume, setUploadedResume] = useState(null);
   const autoLoadRef = useRef(null);
 
-  const [templateStyle, setTemplateStyle] = useState("simple");
+  const [templateStyle, setTemplateStyle] = useState("highlights");
   const [templateStyles, setTemplateStyles] = useState([
     { key: "simple", label: "Simple" },
     { key: "formal", label: "Formal" },

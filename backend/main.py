@@ -468,6 +468,33 @@ def _get_resume_for_send(role_key: str, experience_years: int = 4) -> bytes:
 
 
 
+def _plain_to_html(body: str) -> str:
+    """Convert plain-text email body to responsive HTML."""
+    import html as _html
+    lines = body.split("\n")
+    html_parts = []
+    for line in lines:
+        escaped = _html.escape(line)
+        if ":" in line and not line.startswith(" ") and not any(
+            line.startswith(w) for w in ("Hi", "Hello", "Dear", "Hey", "I ", "With",
+                                         "Please", "Looking", "Resume", "Thanks",
+                                         "Best", "Regards", "I'", "My ", "Thank")
+        ):
+            parts = escaped.split(":", 1)
+            escaped = f"<b>{parts[0]}</b>:{parts[1]}"
+        html_parts.append(escaped)
+    body_html = "<br>".join(html_parts)
+    return (
+        '<!DOCTYPE html><html><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1.0">'
+        '<style>body{font-family:Arial,Helvetica,sans-serif;font-size:14px;'
+        'line-height:1.6;color:#222;margin:0;padding:0}'
+        '</style></head><body>'
+        f'<div style="max-width:600px;padding:16px">{body_html}</div>'
+        '</body></html>'
+    )
+
+
 def _send_email(to_email: str, subject: str, body: str,
                 pdf_bytes: bytes, pdf_filename: str,
                 cc_emails: Optional[List[str]] = None):
@@ -480,6 +507,7 @@ def _send_email(to_email: str, subject: str, body: str,
     if cc_emails:
         msg["Cc"] = ", ".join(cc_emails)
     msg.set_content(body)
+    msg.add_alternative(_plain_to_html(body), subtype="html")
 
     msg.add_attachment(
         pdf_bytes,

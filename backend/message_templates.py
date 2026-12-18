@@ -149,6 +149,60 @@ TEMPLATE_STYLES = {
             "{your_email} | {your_phone}"
         ),
     },
+    "linkedin_inquiry": {
+        "label": "LinkedIn Inquiry",
+        "email_subject": "Inquiry – {role_title}{at_company}",
+        "email_body": (
+            "{greeting}\n\n"
+            "I came across your LinkedIn post about the {role_title} "
+            "opportunity{at_company} and would like to learn more.\n\n"
+            "I have around {experience_years} years of software development "
+            "experience, primarily in {top_skills}.\n\n"
+            "Could you please share the detailed job description, "
+            "company/project profile, and information about the application "
+            "process? I would also appreciate confirmation of international "
+            "eligibility and clarification on the required hands-on "
+            "experience, as well as the expected task availability.\n\n"
+            "If my background is a potential fit, I would be happy to share "
+            "my resume for your review.\n\n"
+            "Best regards,\n"
+            "{your_name}\n"
+            "{your_role_title}\n"
+            "{your_phone}\n"
+            "{your_email}"
+        ),
+    },
+    "profile_inquiry": {
+        "label": "Profile Inquiry",
+        "email_subject": "{role_title} | {top_skills_short} – Profile Inquiry",
+        "email_body": (
+            "{greeting}\n\n"
+            "I'm interested in the {role_title} opportunity{at_company}. "
+            "I have {experience_years}+ years of overall software engineering "
+            "experience with {top_skills}.\n\n"
+            "I can share my resume if the profile may be relevant. For "
+            "privacy, I would prefer to provide personal documents only "
+            "through a verified, secure onboarding process after the "
+            "opportunity and employer are validated.\n\n"
+            "Regards,\n"
+            "{your_name}"
+        ),
+    },
+    "role_fit": {
+        "label": "Role Fit Check",
+        "email_subject": "{role_title} | {top_skills_short}",
+        "email_body": (
+            "{greeting}\n\n"
+            "I'm interested in the {role_title} opportunity{at_company}. "
+            "I have {experience_years}+ years of experience in "
+            "{top_skills_short}, REST APIs, enterprise integrations and "
+            "backend development, along with hands-on exposure to "
+            "GenAI/LLM integration POCs and tool-integrated workflows.\n\n"
+            "I'd be happy to share my profile if there is a fit.\n\n"
+            "Regards,\n"
+            "{your_name}"
+        ),
+    },
 }
 
 STYLE_OPTIONS = [

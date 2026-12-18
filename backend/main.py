@@ -408,10 +408,12 @@ def _compose_message(hr_name: str, company_name: str,
     top_skills_list = [s.strip() for s in top_skills.split(",")]
     top_skills_short = ", ".join(top_skills_list[:3])
 
+    role_title = get_email_title(role_key, _get_role_title(role_key))
     replacements = {
         "greeting": greeting,
         "at_company": at_company,
-        "role_title": get_email_title(role_key, _get_role_title(role_key)),
+        "role_title": role_title,
+        "your_role_title": f"Senior {role_title}" if role_title else "Senior Software Engineer",
         "top_skills": top_skills,
         "top_skills_short": top_skills_short,
         "skill_highlights": _get_skill_highlights(role_key, experience_years),
@@ -868,6 +870,7 @@ def message_preview(data: dict = Body(...)):
         "greeting": greeting,
         "at_company": at_company,
         "role_title": title,
+        "your_role_title": f"Senior {title}" if title else "Senior Software Engineer",
         "top_skills": top_skills,
         "top_skills_short": top_skills_short,
         "skill_highlights": skill_highlights,

@@ -52,7 +52,7 @@ from functools import lru_cache
 from dotenv import load_dotenv
 load_dotenv()
 
-from fastapi import FastAPI, Body, Depends, File, Form, HTTPException, UploadFile
+from fastapi import BackgroundTasks, FastAPI, Body, Depends, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, EmailStr
@@ -1354,6 +1354,7 @@ def send_all(db: Session = Depends(_get_db)):
 
 @app.post("/send-direct")
 async def send_direct(
+    background_tasks: BackgroundTasks,
     to_email: str = Form(...),
     cc_emails: str = Form(""),
     hr_name: str = Form(""),
@@ -1369,7 +1370,6 @@ async def send_direct(
     if not to_email:
         raise HTTPException(status_code=400, detail="to_email is required")
 
-    profile = _get_profile()
     from_email = os.getenv("SMTP_FROM", os.getenv("SMTP_USER", ""))
 
     to_result = validate_email_full(to_email, from_email, skip_smtp=True)
@@ -1389,6 +1389,7 @@ async def send_direct(
         template_style=template_style,
     )
 
+    profile = _get_profile()
     name_slug = (profile.get("name") or "Resume").replace(" ", "_")
     used_uploaded = False
 
@@ -1407,14 +1408,13 @@ async def send_direct(
         role_slug = _get_role_title(role_key).replace(" ", "_")
         pdf_filename = f"{name_slug}_{role_slug}_Resume.pdf"
 
-    try:
-        _send_email(to_email, subject, body, pdf_bytes, pdf_filename,
-                    cc_emails=valid_cc)
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Send failed: {exc}")
+    background_tasks.add_task(
+        _send_email, to_email, subject, body, pdf_bytes, pdf_filename,
+        cc_emails=valid_cc,
+    )
 
     return {
-        "status": "sent",
+        "status": "queued",
         "to": to_email,
         "cc_sent": valid_cc,
         "skipped_cc": skipped_cc,

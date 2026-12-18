@@ -196,7 +196,7 @@ export default function Home() {
       const result = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(result.detail || "Send failed.");
       const resumeType = result.resume === "uploaded" ? " (uploaded resume)" : " (generated resume)";
-      showFlash(`Email sent to ${form.to_email}!${resumeType}`);
+      showFlash(`Email queued for ${form.to_email}!${resumeType}`);
       setForm(f => ({ ...EMPTY_FORM, role_key: f.role_key, role_title: f.role_title, experience_years: f.experience_years, template_style: f.template_style }));
       setValidation(null); setShowCC(false);
       autoLoadTemplate(form.role_key, templateStyle, form.experience_years);

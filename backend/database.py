@@ -30,5 +30,10 @@ if NEON_DATABASE_URL:
         url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
     elif url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql+psycopg2://", 1)
-    neon_engine = create_engine(url)
+    neon_engine = create_engine(
+        url,
+        connect_args={"connect_timeout": 5},
+        pool_pre_ping=True,
+        pool_recycle=300,
+    )
     NeonSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=neon_engine)

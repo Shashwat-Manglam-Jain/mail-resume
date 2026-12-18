@@ -189,9 +189,32 @@ class UpdateCCRequest(BaseModel):
     cc_emails: str = ""
 
 
-# ── Cache ────────────────────────────────────────────────────────────────
+# ── Cache (file-backed for instant loads across restarts) ────────────────
+import json as _json
+
 _cache: dict = {}
-_CACHE_TTL = 60  # seconds
+_CACHE_TTL = 300  # 5 minutes in-memory
+_CACHE_FILE = Path(__file__).parent / ".cache.json"
+
+def _load_file_cache():
+    """Load persisted cache from disk on startup."""
+    if _CACHE_FILE.exists():
+        try:
+            data = _json.loads(_CACHE_FILE.read_text())
+            for k, v in data.items():
+                _cache[k] = (v, time.time())
+        except Exception:
+            pass
+
+def _save_file_cache():
+    """Persist current cache to disk."""
+    try:
+        data = {k: v[0] for k, v in _cache.items()}
+        _CACHE_FILE.write_text(_json.dumps(data))
+    except Exception:
+        pass
+
+_load_file_cache()
 
 def _cache_get(key: str):
     entry = _cache.get(key)
@@ -199,11 +222,21 @@ def _cache_get(key: str):
         return entry[0]
     return None
 
+def _cache_get_stale(key: str):
+    """Return cached value even if expired (for instant serving while refreshing)."""
+    entry = _cache.get(key)
+    return entry[0] if entry else None
+
 def _cache_set(key: str, value):
     _cache[key] = (value, time.time())
+    _save_file_cache()
 
 def _cache_clear():
     _cache.clear()
+    try:
+        _CACHE_FILE.unlink(missing_ok=True)
+    except Exception:
+        pass
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────
@@ -212,7 +245,16 @@ def _get_profile() -> dict:
     cached = _cache_get("profile")
     if cached:
         return cached
-    env_profile = {
+    stale = _cache_get_stale("profile")
+    if stale:
+        import threading
+        threading.Thread(target=_refresh_profile, daemon=True).start()
+        return stale
+    _refresh_profile()
+    return _cache_get_stale("profile") or _env_profile()
+
+def _env_profile() -> dict:
+    return {
         "name": os.getenv("YOUR_NAME", ""),
         "email": os.getenv("YOUR_EMAIL", ""),
         "phone": os.getenv("YOUR_PHONE", ""),
@@ -232,6 +274,9 @@ def _get_profile() -> dict:
         "company_2_duration": os.getenv("COMPANY_2_DURATION", ""),
         "experience_years": os.getenv("YOUR_EXPERIENCE_YEARS", "4+"),
     }
+
+def _refresh_profile():
+    env_profile = _env_profile()
     if NeonSessionLocal:
         try:
             ndb = NeonSessionLocal()
@@ -243,11 +288,10 @@ def _get_profile() -> dict:
                     val = getattr(row, field, "")
                     db_profile[field] = val if val else env_profile[field]
                 _cache_set("profile", db_profile)
-                return db_profile
+                return
         except Exception:
             pass
     _cache_set("profile", env_profile)
-    return env_profile
 
 
 def _get_smtp_settings() -> tuple:
@@ -271,16 +315,32 @@ def _neon_db_session():
     return None
 
 
+def _get_cached_template(role_key: str):
+    """Get template from cache (fresh or stale) or Neon DB, with graceful fallback."""
+    if not role_key:
+        return None
+    t = _cache_get(f"template:{role_key}") or _cache_get_stale(f"template:{role_key}")
+    if t:
+        return t
+    try:
+        ndb = _neon_db_session()
+        if not ndb:
+            return None
+        try:
+            t = get_template(role_key, db=ndb)
+            if t:
+                _cache_set(f"template:{role_key}", t)
+            return t
+        finally:
+            ndb.close()
+    except Exception:
+        return None
+
+
 def _get_role_title(role_key: str) -> str:
     if not role_key:
         return "Professional"
-    ndb = _neon_db_session()
-    if not ndb:
-        return role_key.replace("_", " ").title()
-    try:
-        template = get_template(role_key, db=ndb)
-    finally:
-        ndb.close()
+    template = _get_cached_template(role_key)
     if template:
         return template["title"]
     return role_key.replace("_", " ").title()
@@ -289,13 +349,7 @@ def _get_role_title(role_key: str) -> str:
 def _get_top_skills(role_key: str, count: int = 5) -> str:
     if not role_key:
         return "modern technologies and tools"
-    ndb = _neon_db_session()
-    if not ndb:
-        return "modern technologies and tools"
-    try:
-        template = get_template(role_key, db=ndb)
-    finally:
-        ndb.close()
+    template = _get_cached_template(role_key)
     if template:
         all_skills = [s for vals in template["skills"].values() for s in vals]
         return ", ".join(all_skills[:count])
@@ -303,16 +357,10 @@ def _get_top_skills(role_key: str, count: int = 5) -> str:
 
 
 def _get_skill_highlights(role_key: str) -> str:
-    """Generate bullet-point skill highlights from role's skill categories."""
+    """Generate skill highlights from role's skill categories."""
     if not role_key:
         return ""
-    ndb = _neon_db_session()
-    if not ndb:
-        return ""
-    try:
-        template = get_template(role_key, db=ndb)
-    finally:
-        ndb.close()
+    template = _get_cached_template(role_key)
     if not template or not template.get("skills"):
         return ""
     lines = []
@@ -555,30 +603,43 @@ def update_profile(data: dict = Body(...), neon_db: Session = Depends(_get_neon_
     return _get_profile()
 
 
+def _refresh_roles_cache():
+    """Fetch roles from Neon and update cache + file. Runs in background thread."""
+    if not NeonSessionLocal:
+        return
+    try:
+        db = NeonSessionLocal()
+        try:
+            roles = list_templates(db=db)
+            _cache_set("roles:all", roles)
+            active = [r for r in roles if r["key"] in ACTIVE_ROLE_KEYS]
+            _cache_set("roles:active", active)
+            for key in ACTIVE_ROLE_KEYS:
+                if not _cache_get(f"template:{key}"):
+                    t = get_template(key, db=db)
+                    if t:
+                        _cache_set(f"template:{key}", t)
+            logger.info("Roles cache refreshed: %d active roles", len(active))
+        finally:
+            db.close()
+    except Exception as exc:
+        logger.warning("Background roles refresh failed: %s", exc)
+
 @app.get("/roles")
 def get_roles(all: bool = False):
+    cache_key = "roles:all" if all else "roles:active"
+    fresh = _cache_get(cache_key)
+    if fresh:
+        return fresh
+    stale = _cache_get_stale(cache_key)
+    if stale:
+        import threading
+        threading.Thread(target=_refresh_roles_cache, daemon=True).start()
+        return stale
     if not NeonSessionLocal:
         return []
-    cache_key = "roles:all" if all else "roles:active"
-    cached = _cache_get(cache_key)
-    if cached:
-        return cached
-    db = NeonSessionLocal()
-    try:
-        roles = list_templates(db=db)
-        default_key = ACTIVE_ROLE_KEYS[0] if ACTIVE_ROLE_KEYS else ""
-        if default_key and not _cache_get(f"template:{default_key}"):
-            t = get_template(default_key, db=db)
-            if t:
-                _cache_set(f"template:{default_key}", t)
-        if all:
-            _cache_set("roles:all", roles)
-            return roles
-        active = [r for r in roles if r["key"] in ACTIVE_ROLE_KEYS]
-        _cache_set("roles:active", active)
-        return active
-    finally:
-        db.close()
+    _refresh_roles_cache()
+    return _cache_get_stale(cache_key) or []
 
 
 @app.post("/message-preview")
@@ -594,16 +655,19 @@ def message_preview(data: dict = Body(...)):
 
     template = None
     if role_key:
-        template = _cache_get(f"template:{role_key}")
+        template = _cache_get(f"template:{role_key}") or _cache_get_stale(f"template:{role_key}")
         if not template:
-            ndb = _neon_db_session()
-            if ndb:
-                try:
-                    template = get_template(role_key, db=ndb)
-                    if template:
-                        _cache_set(f"template:{role_key}", template)
-                finally:
-                    ndb.close()
+            try:
+                ndb = _neon_db_session()
+                if ndb:
+                    try:
+                        template = get_template(role_key, db=ndb)
+                        if template:
+                            _cache_set(f"template:{role_key}", template)
+                    finally:
+                        ndb.close()
+            except Exception:
+                pass
 
     if template:
         db_title = template["title"]

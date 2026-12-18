@@ -10,6 +10,7 @@ __pycache__/
 # Generated
 backend/bin/
 backend/generated_resumes/
+backend/.cache.json
 
 # Node
 node_modules/

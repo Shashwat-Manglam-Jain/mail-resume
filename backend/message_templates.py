@@ -35,7 +35,7 @@ def get_email_title(role_key: str, db_title: str) -> str:
 
 TEMPLATE_STYLES = {
     "simple": {
-        "label": "Simple",
+        "label": "Simple (Saharsh)",
         "email_subject": "Application for {role_title} Position",
         "email_body": (
             "Hello Team,\n\n"
@@ -52,7 +52,7 @@ TEMPLATE_STYLES = {
         ),
     },
     "highlights": {
-        "label": "With Highlights",
+        "label": "Highlights (Saharsh)",
         "email_subject": "Application for {role_title} Position",
         "email_body": (
             "Hello Team,\n\n"
@@ -70,6 +70,45 @@ TEMPLATE_STYLES = {
             "Looking forward to hearing from you.\n\n"
             "Best regards,\n"
             "{your_name}"
+        ),
+    },
+    "professional": {
+        "label": "Simple (Mohit)",
+        "email_subject": "{role_title} | {experience_years} Years | {top_skills_short}",
+        "email_body": (
+            "Hello Hiring Team,\n\n"
+            "I'm exploring new opportunities as a {role_title}.\n\n"
+            "With {experience_years} years of experience in {top_skills}, "
+            "and backend development, along with exposure to Generative AI "
+            "and LLM integrations, I believe my profile could be a good "
+            "fit for relevant openings.\n\n"
+            "Please find my resume attached. I'd be happy to connect and "
+            "discuss suitable opportunities.\n\n"
+            "Regards,\n"
+            "{your_name}\n"
+            "{your_phone}"
+        ),
+    },
+    "key_highlights": {
+        "label": "Highlights (Mohit)",
+        "email_subject": "{role_title} | {experience_years} Years | {top_skills_short}",
+        "email_body": (
+            "Hi,\n\n"
+            "I hope you are doing well.\n\n"
+            "I am reaching out to express my interest in {role_title} "
+            "opportunities{at_company}. I bring around {experience_years} "
+            "years of experience designing and maintaining scalable web "
+            "applications, REST APIs, and cloud-based backend services.\n\n"
+            "Key Highlights of My Profile:\n\n"
+            "{category_highlights}\n\n"
+            "I have attached my updated resume for your review. I would "
+            "welcome the opportunity to discuss how my background aligns "
+            "with your team's needs.\n\n"
+            "Thank you for your time and consideration.\n\n"
+            "Best regards,\n"
+            "{your_name}\n"
+            "{role_title}\n"
+            "{your_phone} | {your_email}"
         ),
     },
     "formal": {

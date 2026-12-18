@@ -376,6 +376,20 @@ def _get_skill_highlights(role_key: str, experience_years: int = 4) -> str:
     return "\n\n".join(lines)
 
 
+def _get_category_highlights(role_key: str) -> str:
+    """Generate skill highlights in 'Category: skill1, skill2' format (Mohit style)."""
+    if not role_key:
+        return ""
+    template = _get_cached_template(role_key)
+    if not template or not template.get("skills"):
+        return ""
+    lines = []
+    for cat, skills in template["skills"].items():
+        if skills and cat.lower() != "tools":
+            lines.append("{}: {}".format(cat, ", ".join(skills[:4])))
+    return "\n".join(lines)
+
+
 def _compose_message(hr_name: str, company_name: str,
                      role_key: str, custom_subject: str = "",
                      custom_body: str = "",
@@ -401,6 +415,7 @@ def _compose_message(hr_name: str, company_name: str,
         "top_skills": top_skills,
         "top_skills_short": top_skills_short,
         "skill_highlights": _get_skill_highlights(role_key, experience_years),
+        "category_highlights": _get_category_highlights(role_key),
         "your_name": profile["name"] or "Applicant",
         "your_email": profile["email"] or "",
         "your_phone": profile["phone"] or "",
@@ -747,9 +762,11 @@ def message_preview(data: dict = Body(...)):
         all_skills = [s for vals in template["skills"].values() for s in vals]
         top_skills = ", ".join(all_skills[:5])
         flat = []
+        cat_lines = []
         for cat, skills in template["skills"].items():
             if skills and cat.lower() != "tools":
                 flat.extend(skills[:2])
+                cat_lines.append("{}: {}".format(cat, ", ".join(skills[:4])))
         top = list(dict.fromkeys(flat))[:6]
         secondary_years = max(1, experience_years - 2)
         highlight_lines = [f"Total Experience: {experience_years}+ years"]
@@ -757,9 +774,11 @@ def message_preview(data: dict = Body(...)):
             yrs = experience_years if i < 3 else secondary_years
             highlight_lines.append(f"{skill}: {yrs}+ years")
         skill_highlights = "\n\n".join(highlight_lines)
+        category_highlights = "\n".join(cat_lines)
     else:
         top_skills = "modern technologies and tools"
         skill_highlights = ""
+        category_highlights = ""
 
     at_company = f" at {company_name}" if company_name.strip() else ""
     hr_clean = hr_name.strip()
@@ -774,6 +793,7 @@ def message_preview(data: dict = Body(...)):
         "top_skills": top_skills,
         "top_skills_short": top_skills_short,
         "skill_highlights": skill_highlights,
+        "category_highlights": category_highlights,
         "your_name": profile["name"] or "Applicant",
         "your_email": profile["email"] or "",
         "your_phone": profile["phone"] or "",

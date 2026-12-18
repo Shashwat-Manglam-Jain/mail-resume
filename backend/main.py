@@ -72,7 +72,7 @@ from resume_templates import (
     generate_pdf_resume,
     make_latex_resume,
 )
-from message_templates import get_message_template, ACTIVE_ROLE_KEYS, STYLE_OPTIONS
+from message_templates import get_message_template, get_email_title, ACTIVE_ROLE_KEYS, STYLE_OPTIONS
 
 logger = logging.getLogger(__name__)
 
@@ -317,8 +317,8 @@ def _get_skill_highlights(role_key: str) -> str:
         return ""
     lines = []
     for cat, skills in template["skills"].items():
-        if skills:
-            lines.append("\u2022 {}: {}".format(cat, ", ".join(skills)))
+        if skills and cat.lower() != "tools":
+            lines.append("- {}: {}".format(cat, ", ".join(skills[:4])))
     return "\n".join(lines)
 
 
@@ -343,7 +343,7 @@ def _compose_message(hr_name: str, company_name: str,
     replacements = {
         "greeting": greeting,
         "at_company": at_company,
-        "role_title": _get_role_title(role_key),
+        "role_title": get_email_title(role_key, _get_role_title(role_key)),
         "top_skills": top_skills,
         "top_skills_short": top_skills_short,
         "skill_highlights": _get_skill_highlights(role_key),
@@ -605,22 +605,21 @@ def message_preview(data: dict = Body(...)):
                 finally:
                     ndb.close()
 
-    if role_title_input:
-        title = role_title_input
-    elif template:
-        title = template["title"]
+    if template:
+        db_title = template["title"]
     elif role_key:
-        title = role_key.replace("_", " ").title()
+        db_title = role_key.replace("_", " ").title()
     else:
-        title = "Professional"
+        db_title = "Professional"
+    title = get_email_title(role_key, db_title)
 
     if template and template.get("skills"):
         all_skills = [s for vals in template["skills"].values() for s in vals]
         top_skills = ", ".join(all_skills[:5])
         highlight_lines = []
         for cat, skills in template["skills"].items():
-            if skills:
-                highlight_lines.append("\u2022 {}: {}".format(cat, ", ".join(skills)))
+            if skills and cat.lower() != "tools":
+                highlight_lines.append("- {}: {}".format(cat, ", ".join(skills[:4])))
         skill_highlights = "\n".join(highlight_lines)
     else:
         top_skills = "modern technologies and tools"

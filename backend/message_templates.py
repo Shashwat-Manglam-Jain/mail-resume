@@ -12,6 +12,25 @@ ACTIVE_ROLE_KEYS = [
     "software_engineer",
 ]
 
+EMAIL_FRIENDLY_TITLES = {
+    "ai_ml_engineer": "Software Developer",
+    "data_engineer": "Software Developer",
+    "data_scientist": "Software Developer",
+    "data_analyst_bi": "Software Developer",
+    "cloud_devops_engineer": "Software Developer",
+    "qa_testing": "Software Developer",
+    "seo_digital_marketing": "Digital Marketing Specialist",
+}
+
+
+def get_email_title(role_key: str, db_title: str) -> str:
+    """Return a clean, human-sounding title for emails."""
+    if role_key in EMAIL_FRIENDLY_TITLES:
+        return EMAIL_FRIENDLY_TITLES[role_key]
+    if " -- " in db_title:
+        return db_title.split(" -- ")[0]
+    return db_title
+
 TEMPLATE_STYLES = {
     "simple": {
         "label": "Simple",
@@ -51,29 +70,23 @@ TEMPLATE_STYLES = {
     },
     "highlights": {
         "label": "With Highlights",
-        "email_subject": "{role_title} -- {your_name} | {experience_years} Years",
+        "email_subject": "{role_title} | {experience_years} Years | {top_skills_short}",
         "email_body": (
             "Hi,\n\n"
-            "I hope you are doing well.\n\n"
-            "I am reaching out to express my interest in {role_title} "
-            "opportunities{at_company}. I bring around {experience_years} "
-            "years of experience designing and maintaining scalable "
-            "applications and backend services.\n\n"
-            "Key Highlights of My Profile:\n\n"
+            "I'm reaching out regarding {role_title} opportunities{at_company}. "
+            "I have {experience_years} years of experience building and "
+            "maintaining production applications.\n\n"
+            "Quick overview:\n"
             "{skill_highlights}\n\n"
-            "I have attached my updated resume for your review. I would "
-            "welcome the opportunity to discuss how my background aligns "
-            "with your team's needs.\n\n"
-            "Thank you for your time and consideration.\n\n"
-            "Best regards,\n"
+            "Resume attached. Happy to chat if there's a fit.\n\n"
+            "Thanks,\n"
             "{your_name}\n"
-            "{role_title}\n"
-            "{your_phone} | {your_email}"
+            "{your_phone}"
         ),
     },
     "direct": {
         "label": "Direct",
-        "email_subject": "{role_title} -- {your_name} ({experience_years} yrs exp)",
+        "email_subject": "{role_title} | {your_name} | {experience_years} Years",
         "email_body": (
             "{greeting}\n\n"
             "I came across the {role_title} position{at_company} and I'm "

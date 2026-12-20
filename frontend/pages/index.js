@@ -473,7 +473,29 @@ export default function Home() {
                 Company
                 <input type="text" value={form.company_name} onChange={e => updateForm("company_name", e.target.value)} placeholder="Optional" />
               </label>
+            </div>
 
+            <div className="send-actions-top">
+              <button type="submit" className="btn-send-direct" disabled={directSending || !form.to_email}>
+                {directSending ? <><span className="spinner" />Sending...</> : "Send Email"}
+              </button>
+              <div className="resume-upload-inline">
+                <label className="btn-upload-resume">
+                  {uploadedResume ? "Change File" : "Upload Resume"}
+                  <input type="file" accept=".pdf,.doc,.docx" onChange={e => { const file = e.target.files?.[0]; if (file) setUploadedResume(file); e.target.value = ""; }} style={{ display: "none" }} />
+                </label>
+                {uploadedResume ? (
+                  <span className="resume-file-info">
+                    {uploadedResume.name}
+                    <button type="button" className="btn-remove-resume-sm" onClick={() => setUploadedResume(null)}>&times;</button>
+                  </span>
+                ) : (
+                  <span className="resume-auto-hint">Auto-generated resume will be attached</span>
+                )}
+              </div>
+            </div>
+
+            <div className="form-grid">
               {hasDbRoles ? (
                 <label>
                   Role *
@@ -523,26 +545,6 @@ export default function Home() {
                 </div>
               </div>
             )}
-
-            <div className="send-actions-top">
-              <button type="submit" className="btn-send-direct" disabled={directSending || !form.to_email}>
-                {directSending ? <><span className="spinner" />Sending...</> : "Send Email"}
-              </button>
-              <div className="resume-upload-inline">
-                <label className="btn-upload-resume">
-                  {uploadedResume ? "Change File" : "Upload Resume"}
-                  <input type="file" accept=".pdf,.doc,.docx" onChange={e => { const file = e.target.files?.[0]; if (file) setUploadedResume(file); e.target.value = ""; }} style={{ display: "none" }} />
-                </label>
-                {uploadedResume ? (
-                  <span className="resume-file-info">
-                    {uploadedResume.name}
-                    <button type="button" className="btn-remove-resume-sm" onClick={() => setUploadedResume(null)}>&times;</button>
-                  </span>
-                ) : (
-                  <span className="resume-auto-hint">Auto-generated resume will be attached</span>
-                )}
-              </div>
-            </div>
 
             <div className="message-section">
               <div className="message-section-header">

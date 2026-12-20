@@ -612,8 +612,8 @@ def _plain_to_html(body: str) -> str:
 
     mjml_src = (
         '<mjml>'
-        '<mj-body background-color="#ffffff">'
-        '<mj-section padding="10px 0">'
+        '<mj-body background-color="#ffffff" width="680px">'
+        '<mj-section padding="10px 0" full-width="full-width">'
         '<mj-column>'
         + "\n".join(sections)
         + '</mj-column>'

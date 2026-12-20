@@ -20,8 +20,8 @@ input, select, button, textarea { font: inherit; }
 
 main {
   max-width: 100%;
-  margin: 0 auto;
-  padding: 0 40px 40px;
+  margin: 0;
+  padding: 0 20px 40px;
 }
 
 /* ── App Header ────────────────────────────────────────────────────── */
@@ -1494,7 +1494,7 @@ td {
 /* ── Settings Page ─────────────────────────────────────────────────── */
 
 .settings-page {
-  max-width: 760px;
+  max-width: 100%;
 }
 
 .settings-section-label {

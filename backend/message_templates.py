@@ -14,7 +14,7 @@ ACTIVE_ROLE_KEYS = [
 
 EMAIL_FRIENDLY_TITLES = {
     "python_developer": "Python Developer",
-    "ai_ml_engineer": "Python Backend Developer",
+    "ai_ml_engineer": "AI/ML Engineer",
     "data_engineer": "Data Engineer",
     "data_scientist": "Data Scientist",
     "data_analyst_bi": "Data Analyst",
@@ -29,8 +29,8 @@ ROLE_DOMAIN_TEXT = {
         "Python development, REST API engineering, and backend services"
     ),
     "ai_ml_engineer": (
-        "Python backend engineering, REST API development, and "
-        "asynchronous, event-driven workflows, along with AI/GenAI integrations"
+        "AI/ML engineering, Python backend development, REST APIs, "
+        "and GenAI/LLM integrations"
     ),
     "data_engineer": (
         "data engineering, ETL pipelines, PySpark/data processing, "
@@ -67,8 +67,8 @@ ROLE_SUMMARY_TEXT = {
         "REST APIs, and Python-based applications"
     ),
     "ai_ml_engineer": (
-        "building scalable backend systems, REST APIs, and "
-        "AI/GenAI integration POCs with tool-integrated workflows"
+        "building AI/ML solutions, scalable backend systems, "
+        "REST APIs, and GenAI/LLM integration POCs"
     ),
     "data_engineer": (
         "designing and maintaining data pipelines, ETL workflows, "

@@ -524,6 +524,26 @@ export default function Home() {
               </div>
             )}
 
+            <div className="send-actions-top">
+              <button type="submit" className="btn-send-direct" disabled={directSending || !form.to_email}>
+                {directSending ? <><span className="spinner" />Sending...</> : "Send Email"}
+              </button>
+              <div className="resume-upload-inline">
+                <label className="btn-upload-resume">
+                  {uploadedResume ? "Change File" : "Upload Resume"}
+                  <input type="file" accept=".pdf,.doc,.docx" onChange={e => { const file = e.target.files?.[0]; if (file) setUploadedResume(file); e.target.value = ""; }} style={{ display: "none" }} />
+                </label>
+                {uploadedResume ? (
+                  <span className="resume-file-info">
+                    {uploadedResume.name}
+                    <button type="button" className="btn-remove-resume-sm" onClick={() => setUploadedResume(null)}>&times;</button>
+                  </span>
+                ) : (
+                  <span className="resume-auto-hint">Auto-generated resume will be attached</span>
+                )}
+              </div>
+            </div>
+
             <div className="message-section">
               <div className="message-section-header">
                 <div>
@@ -534,30 +554,6 @@ export default function Home() {
               {loadingPreview && <div className="template-loading"><span className="spinner" /> Loading template...</div>}
               <label>Subject <input type="text" value={form.custom_subject} onChange={e => updateForm("custom_subject", e.target.value)} placeholder="Subject auto-fills" /></label>
               <label>Body <textarea value={form.custom_body} onChange={e => updateForm("custom_body", e.target.value)} placeholder="Template auto-fills" rows={10} /></label>
-            </div>
-
-            <div className="resume-upload-section">
-              <label>Resume Attachment</label>
-              <p className="subtitle" style={{ marginTop: 0, marginBottom: 8 }}>
-                {uploadedResume
-                  ? `Using uploaded: ${uploadedResume.name}`
-                  : `Auto-generated resume for "${roles.find(r => r.key === form.role_key)?.title || form.role_key || "selected role"}" will be attached.`}
-              </p>
-              <div className="resume-upload-row">
-                <label className="btn-upload-resume">
-                  {uploadedResume ? "Change File" : "Upload Resume"}
-                  <input type="file" accept=".pdf,.doc,.docx" onChange={e => { const file = e.target.files?.[0]; if (file) setUploadedResume(file); e.target.value = ""; }} style={{ display: "none" }} />
-                </label>
-                {uploadedResume && (
-                  <button type="button" className="btn-remove-resume" onClick={() => setUploadedResume(null)}>Remove &amp; use generated</button>
-                )}
-              </div>
-            </div>
-
-            <div className="actions">
-              <button type="submit" className="btn-send-direct" disabled={directSending || !form.to_email}>
-                {directSending ? <><span className="spinner" />Sending...</> : "Send Email"}
-              </button>
             </div>
           </form>
         </div>

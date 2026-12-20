@@ -19,9 +19,9 @@ button { cursor: pointer; }
 input, select, button, textarea { font: inherit; }
 
 main {
-  max-width: 1140px;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 0 24px 40px;
+  padding: 0 40px 40px;
 }
 
 /* ── App Header ────────────────────────────────────────────────────── */
@@ -1372,6 +1372,54 @@ td {
   border-color: #f87171;
 }
 
+/* ── Send Actions Top Bar ─────────────────────────────────────────── */
+
+.send-actions-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: #f5f5f5;
+  border: 1px solid #e0e0e0;
+  border-radius: 14px;
+  margin-top: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.resume-upload-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.resume-file-info {
+  font-size: 13px;
+  color: #333;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-remove-resume-sm {
+  background: none;
+  border: none;
+  color: #dc2626;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 0 4px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.resume-auto-hint {
+  font-size: 12px;
+  color: #888;
+  font-weight: 400;
+}
+
 /* ── Send Direct Button ──────────────────────────────────────────── */
 
 .btn-send-direct {
@@ -1385,6 +1433,8 @@ td {
   cursor: pointer;
   transition: all 0.2s;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .btn-send-direct:hover:not(:disabled) {

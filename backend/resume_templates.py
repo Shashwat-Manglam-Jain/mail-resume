@@ -314,6 +314,84 @@ ROLE_PROJECTS = {
             ],
         },
     ],
+    "react_native_developer": [
+        {
+            "name": "Cross-Platform Food Delivery App",
+            "tech": "React Native, Expo, Redux Toolkit, Firebase, Node.js",
+            "bullets": [
+                "Full-featured food delivery app for iOS and Android with real-time order tracking, push notifications, and Stripe payment integration.",
+                "Built with Expo managed workflow, Redux Toolkit for state management, and Firebase for real-time database and authentication.",
+            ],
+        },
+        {
+            "name": "Social Fitness Tracker",
+            "tech": "React Native CLI, TypeScript, React Navigation, REST API",
+            "bullets": [
+                "Cross-platform fitness tracking app with workout logging, progress charts, social feed, and native health kit integration.",
+                "Implemented offline-first architecture with MMKV storage, background sync, and optimistic UI updates.",
+            ],
+        },
+        {
+            "name": "Enterprise Field Service App",
+            "tech": "React Native, Detox, Fastlane, CodePush, SQLite",
+            "bullets": [
+                "Offline-capable mobile app for field technicians with job scheduling, photo capture, digital signatures, and GPS tracking.",
+                "Automated CI/CD with Fastlane for App Store and Play Store deployments, and CodePush for instant OTA updates.",
+            ],
+        },
+    ],
+    "frontend_developer": [
+        {
+            "name": "Real-Time Collaboration Dashboard",
+            "tech": "React, Next.js, TypeScript, WebSocket, Tailwind CSS",
+            "bullets": [
+                "Real-time collaborative workspace with drag-and-drop task boards, inline editing, and live cursor presence indicators.",
+                "Built with Next.js App Router, server-side rendering for SEO, and WebSocket connections for instant updates across users.",
+            ],
+        },
+        {
+            "name": "E-Commerce Storefront",
+            "tech": "React, Redux, Styled Components, Stripe, REST API",
+            "bullets": [
+                "Responsive e-commerce frontend with product catalog, search with filters, shopping cart, and Stripe checkout integration.",
+                "Implemented lazy loading, code splitting, and image optimization achieving 95+ Lighthouse performance score.",
+            ],
+        },
+        {
+            "name": "Design System & Component Library",
+            "tech": "React, Storybook, TypeScript, Tailwind CSS, Jest",
+            "bullets": [
+                "Shared component library with 50+ accessible, theme-aware components used across 4 product teams.",
+                "Full Storybook documentation with visual regression testing, accessibility audits, and automated publishing to npm.",
+            ],
+        },
+    ],
+    "seo_digital_marketing": [
+        {
+            "name": "SEO Analytics & Reporting Platform",
+            "tech": "Python, Google Analytics API, Search Console API, React",
+            "bullets": [
+                "Automated SEO audit tool that crawls websites, identifies technical issues, and generates prioritized fix recommendations.",
+                "Built reporting dashboard pulling data from GA4, Search Console, and Ahrefs API for unified performance tracking.",
+            ],
+        },
+        {
+            "name": "Content Marketing Automation",
+            "tech": "Python, WordPress API, OpenAI, Mailchimp API",
+            "bullets": [
+                "Content pipeline tool that researches keywords, generates SEO-optimized drafts, and schedules publishing across channels.",
+                "Automated email campaign management with Mailchimp integration, A/B testing, and engagement analytics.",
+            ],
+        },
+        {
+            "name": "Social Media Management Tool",
+            "tech": "Python, React, Meta API, Twitter API, PostgreSQL",
+            "bullets": [
+                "Multi-platform social media scheduler with AI-powered caption suggestions, optimal posting time analysis, and engagement tracking.",
+                "Centralized dashboard managing 10+ social accounts with automated reporting and competitor benchmarking.",
+            ],
+        },
+    ],
 }
 
 

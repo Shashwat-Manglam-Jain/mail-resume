@@ -691,8 +691,12 @@ def _send_single_record(record: Record, db: Session) -> dict:
 
     try:
         pdf_bytes = _get_resume_for_send(record.role_key, exp_years)
-    except Exception:
-        pdf_bytes = _get_resume_for_send("ai_ml_engineer", exp_years)
+    except Exception as exc:
+        return {
+            "id": record.id,
+            "status": "failed",
+            "error": f"Resume generation failed for '{record.role_key}': {exc}",
+        }
 
     name_slug = (profile.get("name") or "Resume").replace(" ", "_")
     custom_resume_path = os.getenv("CUSTOM_RESUME_PATH", "").strip()
@@ -1412,8 +1416,13 @@ def send_all(db: Session = Depends(_get_db)):
 
             try:
                 pdf_bytes = _get_resume_for_send(record.role_key, exp_years)
-            except Exception:
-                pdf_bytes = _get_resume_for_send("ai_ml_engineer", exp_years)
+            except Exception as exc:
+                failed += 1
+                errors.append({
+                    "id": record.id, "status": "failed",
+                    "error": f"Resume generation failed for '{record.role_key}': {exc}",
+                })
+                continue
 
             name_slug = (profile.get("name") or "Resume").replace(" ", "_")
             custom_resume_path = os.getenv("CUSTOM_RESUME_PATH", "").strip()
@@ -1530,8 +1539,11 @@ async def send_direct(
     else:
         try:
             pdf_bytes = _get_resume_for_send(role_key, experience_years)
-        except Exception:
-            pdf_bytes = _get_resume_for_send("python_developer", experience_years)
+        except Exception as exc:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Could not generate resume for role '{role_key}': {exc}",
+            )
         role_slug = _get_role_title(role_key).replace(" ", "_")
         pdf_filename = f"{name_slug}_{role_slug}_Resume.pdf"
 

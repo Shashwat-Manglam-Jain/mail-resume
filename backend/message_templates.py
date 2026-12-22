@@ -7,9 +7,14 @@ ACTIVE_ROLE_KEYS = [
     "python_developer",
     "ai_ml_engineer",
     "data_engineer",
+    "data_scientist",
     "cloud_devops_engineer",
-    "seo_digital_marketing",
     "software_engineer",
+    "software_tester_qa",
+    "frontend_developer",
+    "backend_engineer",
+    "full_stack_developer",
+    "seo_digital_marketing",
 ]
 
 EMAIL_FRIENDLY_TITLES = {
@@ -19,7 +24,10 @@ EMAIL_FRIENDLY_TITLES = {
     "data_scientist": "Data Scientist",
     "data_analyst_bi": "Data Analyst",
     "cloud_devops_engineer": "DevOps Engineer",
-    "qa_testing": "QA Engineer",
+    "software_tester_qa": "QA Engineer",
+    "frontend_developer": "Frontend Developer",
+    "backend_engineer": "Backend Developer",
+    "full_stack_developer": "Full-Stack Python Developer",
     "software_engineer": "Software Engineer",
     "seo_digital_marketing": "Digital Marketing Specialist",
 }
@@ -48,8 +56,21 @@ ROLE_DOMAIN_TEXT = {
         "cloud infrastructure, CI/CD pipelines, containerization, "
         "and DevOps automation"
     ),
-    "qa_testing": (
-        "quality assurance, test automation, and software testing"
+    "software_tester_qa": (
+        "test automation, QA engineering, Selenium, Playwright, "
+        "PyTest, and CI/CD testing pipelines"
+    ),
+    "frontend_developer": (
+        "frontend development, React, Next.js, TypeScript, "
+        "responsive UI, and modern JavaScript frameworks"
+    ),
+    "backend_engineer": (
+        "backend development, Node.js, Django, FastAPI, REST APIs, "
+        "microservices, and database design"
+    ),
+    "full_stack_developer": (
+        "full-stack Python development, React/Next.js frontend, "
+        "FastAPI/Django backend, and cloud deployment"
     ),
     "software_engineer": (
         "software development, system design, and building "
@@ -86,9 +107,21 @@ ROLE_SUMMARY_TEXT = {
         "managing cloud infrastructure, CI/CD pipelines, "
         "and container orchestration"
     ),
-    "qa_testing": (
-        "test automation, quality assurance, and "
-        "building reliable testing frameworks"
+    "software_tester_qa": (
+        "test automation using PyTest, Selenium, and Playwright, "
+        "API testing, and building CI/CD test pipelines"
+    ),
+    "frontend_developer": (
+        "building responsive web applications with React, Next.js, "
+        "and modern JavaScript/TypeScript frameworks"
+    ),
+    "backend_engineer": (
+        "building scalable backend services with Node.js, Django, "
+        "FastAPI, REST APIs, and microservice architectures"
+    ),
+    "full_stack_developer": (
+        "building end-to-end web applications with Python backend "
+        "(FastAPI/Django) and React/Next.js frontend"
     ),
     "software_engineer": (
         "designing and maintaining scalable applications, "

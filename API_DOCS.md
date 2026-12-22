@@ -1,400 +1,152 @@
-# Email Resume API Documentation
+# Email Resume - Complete API Documentation
 
-**Base URL:** `http://localhost:8000`  
-**Backend:** FastAPI (Python)  
-**Source:** `backend/main.py`
+**Base URL:** `http://localhost:8001` (local) or your deployed backend URL
 
 ---
 
-## Quick Start
+## Quick Start: Send an Email with Resume
 
+### Send with Auto-Generated Resume
 ```bash
-# Start backend
-cd backend && uvicorn main:app --reload --port 8000
-
-# Start frontend
-cd frontend && npm run dev
-```
-
-**Required `.env` file in `backend/`:**
-```env
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-SMTP_USER=your_email@gmail.com
-SMTP_PASSWORD=your_google_app_password
-NEON_DATABASE_URL=postgresql://user:pass@host/db
-CUSTOM_RESUME_PATH=/path/to/default_resume.pdf   # optional
-FRONTEND_URL=http://localhost:3000                # optional
-```
-
----
-
-## Profile
-
-### GET /profile
-Get user profile (name, email, phone, links, company info).
-
-```bash
-curl http://localhost:8000/profile
-```
-
-**Response:**
-```json
-{
-  "name": "Mohit Sengar",
-  "email": "mohitsengar154@gmail.com",
-  "phone": "+91 9109126086",
-  "location": "India",
-  "linkedin": "https://linkedin.com/in/mohit",
-  "github": "https://github.com/mohit",
-  "portfolio": "",
-  "education": "B.Tech, XYZ College",
-  "graduation_year": "2018",
-  "experience_years": "6+",
-  "company_1_name": "TCS",
-  "company_1_role": "Senior Software Engineer",
-  "company_1_location": "Pune",
-  "company_1_duration": "Oct 2020 -- Present",
-  "company_2_name": "Infosys",
-  "company_2_role": "Software Engineer",
-  "company_2_location": "Bangalore",
-  "company_2_duration": "Jun 2018 -- Sep 2020"
-}
-```
-
-### PUT /profile
-Update user profile. All fields optional.
-
-```bash
-curl -X PUT http://localhost:8000/profile \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Mohit Sengar",
-    "email": "mohitsengar154@gmail.com",
-    "phone": "+91 9109126086",
-    "location": "India"
-  }'
-```
-
-**Fields:** `name`, `email`, `phone`, `location`, `linkedin`, `github`, `portfolio`, `education`, `graduation_year`, `experience_years`, `company_1_name`, `company_1_role`, `company_1_location`, `company_1_duration`, `company_2_name`, `company_2_role`, `company_2_location`, `company_2_duration`
-
----
-
-## Roles
-
-### GET /roles
-List active roles used in email sending.
-
-```bash
-curl http://localhost:8000/roles          # active roles only
-curl http://localhost:8000/roles?all=true  # all roles
-```
-
-**Response:**
-```json
-[
-  { "key": "ai_ml_engineer", "title": "AI/ML Engineer -- Python Backend" },
-  { "key": "data_engineer", "title": "Data Engineer -- ETL Pipeline" },
-  { "key": "python_developer", "title": "Python Developer -- Backend" }
-]
-```
-
-**Active role keys:** `python_developer`, `ai_ml_engineer`, `data_engineer`, `cloud_devops_engineer`, `seo_digital_marketing`, `software_engineer`
-
-### GET /roles/{key}
-Get full role detail including skills, experience, achievements.
-
-```bash
-curl http://localhost:8000/roles/ai_ml_engineer
-```
-
-**Response:**
-```json
-{
-  "key": "ai_ml_engineer",
-  "title": "AI/ML Engineer -- Python Backend",
-  "previous_title": "Software Developer",
-  "summary": "Senior Software Engineer with 6+ years...",
-  "coursework": "Machine Learning, Deep Learning...",
-  "skills": {
-    "Programming": ["Python", "SQL", "JavaScript"],
-    "Backend": ["FastAPI", "Django", "Flask"],
-    "AI & ML": ["TensorFlow", "PyTorch", "LangChain"]
-  },
-  "clients": [
-    {
-      "position_index": 0,
-      "client_name": "Project Alpha",
-      "client_location": "Remote",
-      "min_years": 2,
-      "bullets": ["Built REST API serving 10K req/day"]
-    }
-  ],
-  "achievements": ["Reduced API latency by 40%"],
-  "focus": ["GenAI Integration", "Backend Architecture"]
-}
-```
-
-### POST /roles
-Create a new role.
-
-```bash
-curl -X POST http://localhost:8000/roles \
-  -H "Content-Type: application/json" \
-  -d '{
-    "key": "frontend_developer",
-    "title": "Frontend Developer -- React"
-  }'
-```
-
-| Field | Required | Type | Example |
-|-------|----------|------|---------|
-| `key` | YES | string | `"frontend_developer"` (lowercase, underscores only) |
-| `title` | YES | string | `"Frontend Developer -- React"` |
-| `summary` | no | string | `""` |
-| `previous_title` | no | string | `""` |
-| `coursework` | no | string | `""` |
-
-### PUT /roles/{key}
-Update role fields.
-
-```bash
-curl -X PUT http://localhost:8000/roles/ai_ml_engineer \
-  -H "Content-Type: application/json" \
-  -d '{
-    "title": "AI/ML Engineer -- GenAI",
-    "summary": "Updated summary...",
-    "previous_title": "Software Developer",
-    "coursework": "ML, DL, NLP"
-  }'
-```
-
-### DELETE /roles/{key}
-Delete a role.
-
-```bash
-curl -X DELETE http://localhost:8000/roles/frontend_developer
-# Response: { "detail": "Role 'frontend_developer' deleted" }
-```
-
-### GET /roles/{key}/skills
-Get categorized skills for a role.
-
-```bash
-curl http://localhost:8000/roles/ai_ml_engineer/skills
-```
-
-**Response:**
-```json
-[
-  { "category": "Programming", "skills": ["Python", "SQL", "JavaScript"] },
-  { "category": "Backend", "skills": ["FastAPI", "Django", "Flask"] }
-]
-```
-
-### PUT /roles/{key}/skills
-Replace all skill categories. Sends array of category objects.
-
-```bash
-curl -X PUT http://localhost:8000/roles/ai_ml_engineer/skills \
-  -H "Content-Type: application/json" \
-  -d '[
-    { "category": "Programming", "skills": ["Python", "SQL", "Bash"] },
-    { "category": "Backend", "skills": ["FastAPI", "Django"] },
-    { "category": "AI & ML", "skills": ["TensorFlow", "PyTorch"] }
-  ]'
-```
-
-### PUT /roles/{key}/experience
-Replace project experience entries. Each entry has bullets shown on resume.
-
-```bash
-curl -X PUT http://localhost:8000/roles/ai_ml_engineer/experience \
-  -H "Content-Type: application/json" \
-  -d '[
-    {
-      "position_index": 0,
-      "client_name": "Project Alpha",
-      "client_location": "Remote",
-      "min_years": 2,
-      "bullets": [
-        "Built REST API serving 10K requests/day",
-        "Integrated LLM pipeline for document processing"
-      ]
-    },
-    {
-      "position_index": 1,
-      "client_name": "Project Beta",
-      "client_location": "Pune",
-      "min_years": 1,
-      "bullets": ["Developed ETL pipeline for data migration"]
-    }
-  ]'
-```
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `position_index` | int | Which company (0 = current, 1 = previous) |
-| `client_name` | string | Project/client name on resume |
-| `client_location` | string | Location on resume |
-| `min_years` | int | Min experience years to show this project |
-| `bullets` | string[] | Resume bullet points |
-
-### PUT /roles/{key}/achievements
-Replace achievements list.
-
-```bash
-curl -X PUT http://localhost:8000/roles/ai_ml_engineer/achievements \
-  -H "Content-Type: application/json" \
-  -d '["Reduced API latency by 40%", "Built GenAI pipeline processing 1M docs"]'
-```
-
-### PUT /roles/{key}/focus
-Replace focus areas list.
-
-```bash
-curl -X PUT http://localhost:8000/roles/ai_ml_engineer/focus \
-  -H "Content-Type: application/json" \
-  -d '["GenAI Integration", "Backend Architecture", "Cloud Deployment"]'
-```
-
----
-
-## Email Sending
-
-### POST /send-direct
-**Main send endpoint.** Sends email async in background, returns immediately (~260ms). Auto-generates resume PDF if none uploaded.
-
-```bash
-# Without resume upload (auto-generates)
-curl -X POST http://localhost:8000/send-direct \
+curl -X POST http://localhost:8001/send-direct \
   -F "to_email=hr@company.com" \
-  -F "cc_emails=manager@company.com" \
-  -F "hr_name=Priya" \
+  -F "hr_name=John" \
   -F "company_name=Google" \
   -F "role_key=ai_ml_engineer" \
-  -F "experience_years=6" \
-  -F "custom_subject=Application for AI/ML Engineer Position" \
-  -F "custom_body=Hello Team, I am interested..." \
+  -F "experience_years=4" \
   -F "template_style=highlights"
-
-# With resume upload
-curl -X POST http://localhost:8000/send-direct \
-  -F "to_email=hr@company.com" \
-  -F "role_key=ai_ml_engineer" \
-  -F "experience_years=6" \
-  -F "template_style=simple" \
-  -F "custom_subject=Application for AI/ML Engineer" \
-  -F "custom_body=Hello Team..." \
-  -F "resume_file=@/path/to/Resume.pdf"
 ```
 
-| Field | Required | Type | Default | Description |
-|-------|----------|------|---------|-------------|
-| `to_email` | YES | string | - | Recipient email address |
-| `cc_emails` | no | string | `""` | Comma-separated CC emails |
-| `hr_name` | no | string | `""` | HR name (greeting: "Hi Priya,") |
-| `company_name` | no | string | `""` | Company name (body: "at Google") |
-| `role_key` | no | string | `"python_developer"` | Role key from `/roles` |
-| `experience_years` | no | int | `4` | Years of experience |
-| `custom_subject` | no | string | `""` | Email subject (auto-generated if empty) |
-| `custom_body` | no | string | `""` | Email body (auto-generated if empty) |
-| `template_style` | no | string | `"highlights"` | Template style key |
-| `resume_file` | no | file | - | PDF/DOC file upload |
+### Send with Your Own Resume (Dynamic Upload)
+```bash
+curl -X POST http://localhost:8001/send-direct \
+  -F "to_email=hr@company.com" \
+  -F "hr_name=John" \
+  -F "company_name=Google" \
+  -F "role_key=python_developer" \
+  -F "experience_years=4" \
+  -F "template_style=simple" \
+  -F "resume_file=@/path/to/your/resume.pdf"
+```
+
+### Send with Custom Subject and Body
+```bash
+curl -X POST http://localhost:8001/send-direct \
+  -F "to_email=hr@company.com" \
+  -F "role_key=python_developer" \
+  -F "custom_subject=Application for Python Developer" \
+  -F "custom_body=Hi, please find my resume attached." \
+  -F "resume_file=@/path/to/resume.pdf"
+```
+
+---
+
+## Available Roles
+
+| Role Key | Friendly Title | Skill Categories |
+|---|---|---|
+| `python_developer` | Python Developer | 10 |
+| `ai_ml_engineer` | AI/ML Engineer | 12 |
+| `data_engineer` | Data Engineer | 10 |
+| `data_scientist` | Data Scientist | 12 |
+| `cloud_devops_engineer` | DevOps Engineer | 10 |
+| `software_engineer` | Software Engineer | 10 |
+| `software_tester_qa` | QA Engineer | 12 |
+| `frontend_developer` | Frontend Developer | 12 |
+| `backend_engineer` | Backend Developer | 12 |
+| `full_stack_developer` | Full-Stack Python Developer | 12 |
+| `react_native_developer` | React Native Developer | 12 |
+| `seo_digital_marketing` | Digital Marketing Specialist | 6 |
+
+## Email Template Styles
+
+| Style Key | Label | Description |
+|---|---|---|
+| `simple` | Simple | Short, direct application email |
+| `highlights` | With Highlights | Includes skill highlights with years |
+| `professional` | Professional | Professional format with phone |
+| `key_highlights` | Key Highlights | Category-based skill highlights |
+| `formal` | Formal | Formal application letter |
+| `direct` | Direct | Direct, confident tone |
+| `linkedin_inquiry` | LinkedIn Inquiry | Ask for JD details from LinkedIn post |
+| `profile_inquiry` | Profile Inquiry | Privacy-conscious inquiry |
+| `role_fit` | Role Fit Check | Quick role-fit check |
+
+---
+
+## API Endpoints
+
+### 1. Send Email (Direct)
+
+**`POST /send-direct`** - Send email immediately with optional resume upload
+
+**Content-Type:** `multipart/form-data`
+
+| Field | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `to_email` | string | Yes | - | Recipient email |
+| `cc_emails` | string | No | `""` | Comma-separated CC emails |
+| `hr_name` | string | No | `""` | HR person's name (used in greeting) |
+| `company_name` | string | No | `""` | Company name (used in "at Company") |
+| `role_key` | string | No | `python_developer` | Role key from Available Roles table |
+| `experience_years` | int | No | `4` | Years of experience (1-10) |
+| `custom_subject` | string | No | `""` | Override auto-generated subject |
+| `custom_body` | string | No | `""` | Override auto-generated body |
+| `template_style` | string | No | `""` | Email style key |
+| `resume_file` | file | No | - | Upload your own PDF/DOC resume |
 
 **Response:**
 ```json
 {
   "status": "queued",
   "to": "hr@company.com",
-  "cc_sent": ["manager@company.com"],
+  "cc_sent": ["cc1@company.com"],
   "skipped_cc": [],
-  "resume": "generated"
+  "resume": "uploaded"
 }
 ```
 
-### POST /message-preview
-Preview email subject + body before sending. Use this to see what the email will look like.
+**How resume attachment works:**
+- If `resume_file` is provided: your uploaded file is attached
+- If not provided: a LaTeX-generated PDF resume is auto-created using the role's skills and experience from the database
+
+---
+
+### 2. Message Preview
+
+**`POST /message-preview`** - Preview the email subject and body without sending
 
 ```bash
-curl -X POST http://localhost:8000/message-preview \
+curl -X POST http://localhost:8001/message-preview \
   -H "Content-Type: application/json" \
   -d '{
     "role_key": "ai_ml_engineer",
-    "hr_name": "Priya",
+    "hr_name": "John",
     "company_name": "Google",
-    "experience_years": 6,
+    "experience_years": 4,
     "template_style": "highlights"
   }'
 ```
-
-| Field | Required | Type | Default | Description |
-|-------|----------|------|---------|-------------|
-| `role_key` | YES | string | - | Role key e.g. `"ai_ml_engineer"` |
-| `hr_name` | no | string | `""` | HR name for greeting |
-| `company_name` | no | string | `""` | Company name |
-| `experience_years` | no | int | `4` | Years of experience |
-| `template_style` | no | string | `"highlights"` | Template style key |
 
 **Response:**
 ```json
 {
   "subject": "Application for AI/ML Engineer Position",
-  "body": "Hello Team,\n\nI came across your AI/ML Engineer opening on LinkedIn..."
+  "body": "Hello Team,\n\nI came across your AI/ML Engineer opening..."
 }
 ```
 
-### GET /template-styles
-List all 9 available email template styles.
+---
+
+### 3. Email Validation
+
+**`POST /validate-email`** - Validate an email address (syntax, domain, MX, disposable check)
 
 ```bash
-curl http://localhost:8000/template-styles
-```
-
-**Response:**
-```json
-[
-  { "key": "simple",           "label": "Simple" },
-  { "key": "highlights",       "label": "With Highlights" },
-  { "key": "professional",     "label": "Professional" },
-  { "key": "key_highlights",   "label": "Key Highlights" },
-  { "key": "formal",           "label": "Formal" },
-  { "key": "direct",           "label": "Direct" },
-  { "key": "linkedin_inquiry", "label": "LinkedIn Inquiry" },
-  { "key": "profile_inquiry",  "label": "Profile Inquiry" },
-  { "key": "role_fit",         "label": "Role Fit Check" }
-]
-```
-
-**Template details:**
-
-| Key | Label | Subject Format | Best For |
-|-----|-------|----------------|----------|
-| `simple` | Simple | Application for {role} Position | Quick application, mentions CTC |
-| `highlights` | With Highlights | Application for {role} Position | Skill-years breakdown list |
-| `professional` | Professional | {role} \| {years} Years \| {skills} | Exploring opportunities, no specific job |
-| `key_highlights` | Key Highlights | {role} \| {years} Years \| {skills} | Category-wise skill showcase |
-| `formal` | Formal | Application for {role} \| {years} Years | Traditional with full signature |
-| `direct` | Direct | {role} \| {name} \| {years} Years | Short, to-the-point |
-| `linkedin_inquiry` | LinkedIn Inquiry | Inquiry - {role} at {company} | Asking about a LinkedIn post |
-| `profile_inquiry` | Profile Inquiry | {role} \| {skills} - Profile Inquiry | Checking profile fit, privacy note |
-| `role_fit` | Role Fit Check | {role} \| {skills} | Quick fit check, shortest |
-
-All templates are **dynamic** — content changes based on the selected role (AI/ML gets GenAI text, Data Engineer gets ETL text, DevOps gets CI/CD text, etc.)
-
-### POST /validate-email
-Validate an email address (syntax, typo, disposable, MX record, SMTP).
-
-```bash
-curl -X POST http://localhost:8000/validate-email \
+curl -X POST http://localhost:8001/validate-email \
   -H "Content-Type: application/json" \
-  -d '{ "email": "hr@google.com", "skip_smtp": false }'
+  -d '{"email": "hr@google.com", "skip_smtp": false}'
 ```
-
-| Field | Required | Type | Default | Description |
-|-------|----------|------|---------|-------------|
-| `email` | YES | string | - | Email to validate |
-| `skip_smtp` | no | bool | `false` | Skip SMTP check (faster) |
 
 **Response:**
 ```json
@@ -404,127 +156,81 @@ curl -X POST http://localhost:8000/validate-email \
   "reason": "All checks passed",
   "suggestion": null,
   "checks": [
-    { "name": "Syntax", "ok": true },
-    { "name": "Typo", "ok": true },
-    { "name": "Disposable", "ok": true },
-    { "name": "MX Record", "ok": true },
-    { "name": "SMTP", "ok": true }
+    {"name": "Syntax", "ok": true, "detail": "Valid format"},
+    {"name": "Typo", "ok": true, "detail": "No typo detected"},
+    {"name": "Disposable", "ok": true, "detail": "Not disposable"},
+    {"name": "MX", "ok": true, "detail": "MX records found"}
   ]
 }
 ```
 
 ---
 
-## Mail Queue (Batch Sending)
+### 4. Mail Queue (Bulk Send)
 
-Use these APIs to queue multiple emails and send them all at once.
-
-### GET /records
-List all queued email records.
-
+#### Add to Queue
+**`POST /records`**
 ```bash
-curl http://localhost:8000/records
-```
-
-**Response:**
-```json
-[
-  {
-    "id": 1,
-    "to_email": "hr@company.com",
-    "cc_emails": "",
-    "hr_name": "Priya",
-    "company_name": "Google",
-    "role_key": "ai_ml_engineer",
-    "experience_years": 6,
-    "custom_subject": "",
-    "custom_body": "",
-    "created_at": "2026-12-19T10:30:00"
-  }
-]
-```
-
-### POST /records
-Add an email to the queue. Validates email before adding.
-
-```bash
-curl -X POST http://localhost:8000/records \
+curl -X POST http://localhost:8001/records \
   -H "Content-Type: application/json" \
   -d '{
     "to_email": "hr@company.com",
-    "hr_name": "Priya",
+    "cc_emails": "cc1@company.com",
+    "hr_name": "John",
     "company_name": "Google",
     "role_key": "ai_ml_engineer",
-    "experience_years": 6
+    "experience_years": 4
   }'
 ```
 
-| Field | Required | Type | Default | Description |
-|-------|----------|------|---------|-------------|
-| `to_email` | YES | string | - | Recipient email (validated) |
-| `cc_emails` | no | string | `""` | Comma-separated CC |
-| `hr_name` | no | string | `""` | HR name |
-| `company_name` | no | string | `""` | Company name |
-| `role_key` | no | string | `""` | Role key |
-| `experience_years` | no | int | `4` | Years |
-| `custom_subject` | no | string | `""` | Custom subject |
-| `custom_body` | no | string | `""` | Custom body |
-
-### PUT /records/{id}
-Update a queued record. Same fields as POST.
-
+#### List Queue
+**`GET /records`**
 ```bash
-curl -X PUT http://localhost:8000/records/1 \
+curl http://localhost:8001/records
+```
+
+#### Update Record
+**`PUT /records/{id}`**
+```bash
+curl -X PUT http://localhost:8001/records/1 \
   -H "Content-Type: application/json" \
   -d '{
-    "to_email": "newemail@company.com",
-    "role_key": "data_engineer",
+    "to_email": "new@company.com",
+    "role_key": "python_developer",
     "experience_years": 5
   }'
 ```
 
-### DELETE /records/{id}
-Delete one queued record.
-
+#### Delete Record
+**`DELETE /records/{id}`**
 ```bash
-curl -X DELETE http://localhost:8000/records/1
-# Response: { "detail": "Record removed" }
+curl -X DELETE http://localhost:8001/records/1
 ```
 
-### DELETE /records
-Clear all queued records.
-
+#### Clear All Records
+**`DELETE /records`**
 ```bash
-curl -X DELETE http://localhost:8000/records
-# Response: { "detail": "Cleared 5 record(s)" }
+curl -X DELETE http://localhost:8001/records
 ```
 
-### PATCH /records/{id}/cc
-Update CC emails on a specific record.
-
+#### Update CC Only
+**`PATCH /records/{id}/cc`**
 ```bash
-curl -X PATCH http://localhost:8000/records/1/cc \
+curl -X PATCH http://localhost:8001/records/1 \
   -H "Content-Type: application/json" \
-  -d '{ "cc_emails": "cc1@co.com, cc2@co.com" }'
+  -d '{"cc_emails": "cc1@co.com, cc2@co.com"}'
 ```
 
-### POST /records/{id}/send
-Send one specific queued email.
-
+#### Send One Record
+**`POST /records/{id}/send`**
 ```bash
-curl -X POST http://localhost:8000/records/1/send
+curl -X POST http://localhost:8001/records/1/send
 ```
 
-**Response:**
-```json
-{ "sent": 1, "failed": 0, "errors": [] }
-```
-
-### POST /send-all
-Send all queued emails using a single SMTP connection.
-
+#### Send All Records
+**`POST /send-all`**
 ```bash
-curl -X POST http://localhost:8000/send-all
+curl -X POST http://localhost:8001/send-all
 ```
 
 **Response:**
@@ -532,118 +238,313 @@ curl -X POST http://localhost:8000/send-all
 {
   "sent": 5,
   "failed": 1,
-  "errors": [
-    { "id": 3, "status": "failed", "error": "SMTP timeout" }
-  ]
+  "errors": [{"id": 3, "status": "failed", "error": "reason"}]
 }
 ```
 
 ---
 
-## Resumes
+### 5. Profile
 
-### GET /resume/{key}/pdf
-Download auto-generated PDF resume for a role.
-
+#### Get Profile
+**`GET /profile`**
 ```bash
-curl -o resume.pdf "http://localhost:8000/resume/ai_ml_engineer/pdf?experience_years=6"
+curl http://localhost:8001/profile
 ```
 
-| Param | Type | Default | Description |
-|-------|------|---------|-------------|
-| `experience_years` | int | `4` | Adjusts years shown on resume |
-
-### GET /resume/{key}/latex
-Download LaTeX source for a role's resume.
-
+#### Update Profile
+**`PUT /profile`**
 ```bash
-curl -o resume.tex "http://localhost:8000/resume/ai_ml_engineer/latex?experience_years=6"
-```
-
-### POST /resume/compile-latex
-Compile raw LaTeX source into a PDF.
-
-```bash
-curl -X POST http://localhost:8000/resume/compile-latex \
+curl -X PUT http://localhost:8001/profile \
   -H "Content-Type: application/json" \
   -d '{
-    "latex": "\\documentclass{article}\\begin{document}Hello World\\end{document}",
-    "filename": "test.pdf"
-  }' \
-  -o output.pdf
-```
-
-| Field | Required | Type | Default | Description |
-|-------|----------|------|---------|-------------|
-| `latex` | YES | string | - | Full LaTeX source code |
-| `filename` | no | string | `"resume.pdf"` | Output filename |
-
-### GET /resumes/download-all
-Download all role resumes as a single ZIP file.
-
-```bash
-curl -o all_resumes.zip http://localhost:8000/resumes/download-all
-```
-
-### POST /resumes/generate
-Regenerate all cached PDF resumes.
-
-```bash
-curl -X POST http://localhost:8000/resumes/generate
-# Response: { "detail": "Regenerated 6 resume PDFs." }
-```
-
-### GET /resumes/status
-Check how many resumes are cached and ready.
-
-```bash
-curl http://localhost:8000/resumes/status
-```
-
-**Response:**
-```json
-{ "total": 6, "cached": 6, "ready": true }
+    "name": "Your Name",
+    "email": "you@email.com",
+    "phone": "+91-9999999999",
+    "location": "City, Country",
+    "linkedin": "https://linkedin.com/in/you",
+    "github": "https://github.com/you",
+    "education": "B.Tech, XYZ College",
+    "graduation_year": "2020 -- 2024",
+    "experience_years": "4+",
+    "company_1_name": "Company A",
+    "company_1_role": "Software Engineer",
+    "company_1_location": "Remote",
+    "company_1_duration": "Oct 2022 -- Present",
+    "company_2_name": "Company B",
+    "company_2_role": "Junior Developer",
+    "company_2_location": "City",
+    "company_2_duration": "Jun 2020 -- Sep 2022"
+  }'
 ```
 
 ---
 
-## File Structure
+### 6. Roles (Resume Templates)
 
+#### List Active Roles
+**`GET /roles`**
+```bash
+curl http://localhost:8001/roles
 ```
-email-resume/
-  backend/
-    main.py                 # All API endpoints
-    message_templates.py    # 9 email templates, role titles, domain text
-    email_checker.py        # Email validation (syntax, MX, SMTP, typo)
-    database.py             # SQLite (queue) + Neon PostgreSQL (roles)
-    resume_templates.py     # LaTeX resume generation
-    models.py               # SQLAlchemy model for mail queue
-    neon_models.py          # SQLAlchemy models for Neon DB
-    .env                    # SMTP credentials, DB URL
-  frontend/
-    pages/index.js          # Full UI (Send, Resume Builder, Settings)
-    styles/globals.css      # All styles
+
+#### List All Roles (including inactive)
+**`GET /roles?all=true`**
+```bash
+curl "http://localhost:8001/roles?all=true"
+```
+
+#### Get Role Detail
+**`GET /roles/{key}`**
+```bash
+curl http://localhost:8001/roles/ai_ml_engineer
+```
+
+**Response includes:** title, summary, skills (categorized), clients (project experience), achievements, focus areas
+
+#### Create Role
+**`POST /roles`**
+```bash
+curl -X POST http://localhost:8001/roles \
+  -H "Content-Type: application/json" \
+  -d '{"key": "flutter_developer", "title": "Flutter Developer"}'
+```
+
+#### Update Role
+**`PUT /roles/{key}`**
+```bash
+curl -X PUT http://localhost:8001/roles/flutter_developer \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Flutter/Dart Developer", "summary": "Cross-platform mobile apps"}'
+```
+
+#### Delete Role
+**`DELETE /roles/{key}`**
+```bash
+curl -X DELETE http://localhost:8001/roles/flutter_developer
+```
+
+#### Get Skills
+**`GET /roles/{key}/skills`**
+```bash
+curl http://localhost:8001/roles/ai_ml_engineer/skills
+```
+
+#### Update Skills (Replace All)
+**`PUT /roles/{key}/skills`**
+```bash
+curl -X PUT http://localhost:8001/roles/ai_ml_engineer/skills \
+  -H "Content-Type: application/json" \
+  -d '[
+    {"category": "Languages", "skills": ["Python", "SQL", "JavaScript"]},
+    {"category": "Frameworks", "skills": ["FastAPI", "Django", "Flask"]},
+    {"category": "Databases", "skills": ["PostgreSQL", "MongoDB", "Redis"]}
+  ]'
+```
+
+#### Update Experience (Replace All)
+**`PUT /roles/{key}/experience`**
+```bash
+curl -X PUT http://localhost:8001/roles/ai_ml_engineer/experience \
+  -H "Content-Type: application/json" \
+  -d '[
+    {
+      "position_index": 0,
+      "client_name": "Client A",
+      "client_location": "Remote",
+      "min_years": 2,
+      "bullets": [
+        "Built REST APIs serving 10K+ requests/day",
+        "Implemented ML pipeline for real-time predictions"
+      ]
+    }
+  ]'
+```
+
+#### Update Achievements
+**`PUT /roles/{key}/achievements`**
+```bash
+curl -X PUT http://localhost:8001/roles/ai_ml_engineer/achievements \
+  -H "Content-Type: application/json" \
+  -d '["Reduced API latency by 40%", "Built CI/CD pipeline"]'
+```
+
+#### Update Focus Areas
+**`PUT /roles/{key}/focus`**
+```bash
+curl -X PUT http://localhost:8001/roles/ai_ml_engineer/focus \
+  -H "Content-Type: application/json" \
+  -d '["Machine Learning", "REST API Development", "Cloud Architecture"]'
 ```
 
 ---
 
-## Error Responses
+### 7. Resume Download
 
-All errors return JSON with `detail` field:
-
-```json
-// 400 Bad Request
-{ "detail": "Invalid email: MX record not found" }
-
-// 404 Not Found
-{ "detail": "Role not found" }
-
-// 422 Unprocessable Entity
-{ "detail": "Possible typo in email domain. Did you mean gmail.com?" }
-
-// 500 Server Error
-{ "detail": "SMTP not configured. Set SMTP_HOST, SMTP_USER, SMTP_PASSWORD in .env" }
-
-// 502 Bad Gateway
-{ "detail": "Cannot connect to mail server: Connection refused" }
+#### Download PDF
+**`GET /resume/{key}/pdf?experience_years=4`**
+```bash
+curl -o resume.pdf "http://localhost:8001/resume/ai_ml_engineer/pdf?experience_years=4"
 ```
+
+#### Download LaTeX Source
+**`GET /resume/{key}/latex?experience_years=4`**
+```bash
+curl -o resume.tex "http://localhost:8001/resume/ai_ml_engineer/latex?experience_years=4"
+```
+
+#### Compile Custom LaTeX to PDF
+**`POST /resume/compile-latex`**
+```bash
+curl -X POST http://localhost:8001/resume/compile-latex \
+  -H "Content-Type: application/json" \
+  -d '{"latex": "\\documentclass{article}...", "filename": "my_resume.pdf"}'
+```
+
+#### Download All Resumes as ZIP
+**`GET /resumes/download-all`**
+```bash
+curl -o all_resumes.zip http://localhost:8001/resumes/download-all
+```
+
+#### Regenerate All Cached PDFs
+**`POST /resumes/generate`**
+```bash
+curl -X POST http://localhost:8001/resumes/generate
+```
+
+#### Check Resume Cache Status
+**`GET /resumes/status`**
+```bash
+curl http://localhost:8001/resumes/status
+```
+
+---
+
+### 8. Template Styles
+
+**`GET /template-styles`** - List all available email template styles
+```bash
+curl http://localhost:8001/template-styles
+```
+
+---
+
+## Template Placeholders
+
+These placeholders are auto-filled in email templates:
+
+| Placeholder | Source | Example |
+|---|---|---|
+| `{greeting}` | HR name | "Hi John," or "Hey there," |
+| `{at_company}` | Company name | " at Google" or "" |
+| `{role_title}` | Role friendly title | "AI/ML Engineer" |
+| `{role_domain}` | Role domain text | "AI/ML engineering, Python backend..." |
+| `{role_summary}` | Role summary text | "building AI/ML solutions..." |
+| `{your_role_title}` | "Senior" + role title | "Senior AI/ML Engineer" |
+| `{top_skills}` | Top 5 skills from DB | "Python, TensorFlow, PyTorch, AWS, Docker" |
+| `{top_skills_short}` | Top 3 skills | "Python, TensorFlow, PyTorch" |
+| `{skill_highlights}` | Skill: X+ years format | "Python: 4+ years\nTensorFlow: 4+ years" |
+| `{category_highlights}` | Category: skills format | "Languages: Python, SQL, JavaScript" |
+| `{your_name}` | From profile | "Your Name" |
+| `{your_email}` | From profile | "you@email.com" |
+| `{your_phone}` | From profile | "+91-9999999999" |
+| `{experience_years}` | From form input | "4" |
+
+---
+
+## Testing Checklist
+
+### 1. Test Send with Uploaded Resume
+```bash
+curl -X POST http://localhost:8001/send-direct \
+  -F "to_email=your-test@gmail.com" \
+  -F "role_key=python_developer" \
+  -F "experience_years=4" \
+  -F "template_style=simple" \
+  -F "resume_file=@./test_resume.pdf"
+```
+Verify: Email received with your uploaded PDF attached.
+
+### 2. Test Send with Auto-Generated Resume
+```bash
+curl -X POST http://localhost:8001/send-direct \
+  -F "to_email=your-test@gmail.com" \
+  -F "hr_name=Test" \
+  -F "company_name=TestCo" \
+  -F "role_key=ai_ml_engineer" \
+  -F "experience_years=5" \
+  -F "template_style=key_highlights"
+```
+Verify: Email received with auto-generated AI/ML resume attached.
+
+### 3. Test All Roles Have Skills
+```bash
+for role in python_developer ai_ml_engineer data_engineer data_scientist \
+  cloud_devops_engineer software_engineer software_tester_qa \
+  frontend_developer backend_engineer full_stack_developer \
+  react_native_developer seo_digital_marketing; do
+  count=$(curl -s "http://localhost:8001/roles/$role/skills" | python3 -c \
+    "import json,sys; print(len(json.load(sys.stdin)))")
+  echo "$role: $count categories"
+done
+```
+
+### 4. Test All Template Styles
+```bash
+for style in simple highlights professional key_highlights formal \
+  direct linkedin_inquiry profile_inquiry role_fit; do
+  echo "=== $style ==="
+  curl -s http://localhost:8001/message-preview \
+    -H "Content-Type: application/json" \
+    -d "{\"role_key\":\"python_developer\",\"template_style\":\"$style\",\"hr_name\":\"John\",\"company_name\":\"Google\"}" \
+    | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['subject'][:80])"
+done
+```
+
+### 5. Test Email Validation
+```bash
+curl -s http://localhost:8001/validate-email \
+  -H "Content-Type: application/json" \
+  -d '{"email": "test@gmail.com"}' | python3 -m json.tool
+```
+
+### 6. Test Resume PDF Download
+```bash
+curl -o test.pdf "http://localhost:8001/resume/python_developer/pdf?experience_years=4"
+```
+
+---
+
+## Environment Variables (.env)
+
+| Variable | Required | Description |
+|---|---|---|
+| `SMTP_HOST` | Yes | SMTP server (e.g. smtp.gmail.com) |
+| `SMTP_PORT` | No | SMTP port (default: 465) |
+| `SMTP_USER` | Yes | SMTP login email |
+| `SMTP_PASSWORD` | Yes | SMTP app password |
+| `SMTP_FROM` | No | Sender email (defaults to SMTP_USER) |
+| `NEON_DATABASE_URL` | Yes | Neon PostgreSQL connection string |
+| `YOUR_NAME` | No | Fallback name if DB profile empty |
+| `YOUR_EMAIL` | No | Fallback email |
+| `YOUR_PHONE` | No | Fallback phone |
+| `CUSTOM_RESUME_PATH` | No | Path to a fixed resume file to use always |
+| `FRONTEND_URL` | No | Comma-separated frontend URLs for CORS |
+
+---
+
+## Running
+
+```bash
+# Backend
+cd backend
+source .venv/bin/activate
+uvicorn main:app --host 0.0.0.0 --port 8001 --reload
+
+# Frontend
+cd frontend
+npm run dev
+```
+
+Frontend runs on `http://localhost:3000`. Set `NEXT_PUBLIC_API_URL=http://localhost:8001` in `frontend/.env.local`.

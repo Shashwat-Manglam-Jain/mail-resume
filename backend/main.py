@@ -57,7 +57,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
-from email.message import EmailMessage
 
 from database import Base, SessionLocal, engine, NeonSessionLocal
 from models import Record
@@ -1424,29 +1423,42 @@ def send_all(db: Session = Depends(_get_db)):
                 role_slug = _get_role_title(record.role_key).replace(" ", "_")
                 pdf_filename = f"{name_slug}_{role_slug}_Resume.pdf"
 
-            msg = EmailMessage()
+            from email.mime.multipart import MIMEMultipart
+            from email.mime.text import MIMEText
+            from email.mime.base import MIMEBase
+            from email import encoders as _encoders
+
+            msg = MIMEMultipart("mixed")
             msg["Subject"] = subject
             msg["From"] = sender
             msg["To"] = record.to_email
             if valid_cc:
                 msg["Cc"] = ", ".join(valid_cc)
-            msg.set_content(body)
-            msg.add_attachment(
-                pdf_bytes,
-                maintype="application",
-                subtype="pdf",
-                filename=pdf_filename,
-            )
+
+            alt = MIMEMultipart("alternative")
+            alt.attach(MIMEText(body, "plain", "utf-8"))
+            alt.attach(MIMEText(_plain_to_html(body), "html", "utf-8"))
+            msg.attach(alt)
+
+            attachment = MIMEBase("application", "pdf")
+            attachment.set_payload(pdf_bytes)
+            _encoders.encode_base64(attachment)
+            attachment.add_header("Content-Disposition", "attachment",
+                                  filename=pdf_filename)
+            msg.attach(attachment)
+
             all_recipients = [record.to_email] + valid_cc
 
             try:
                 try:
-                    smtp_server.send_message(msg, to_addrs=all_recipients)
+                    smtp_server.sendmail(sender, all_recipients,
+                                         msg.as_string())
                 except (smtplib.SMTPServerDisconnected, OSError):
                     smtp_server = smtplib.SMTP_SSL(
                         host, port, context=ctx, timeout=30)
                     smtp_server.login(user, password)
-                    smtp_server.send_message(msg, to_addrs=all_recipients)
+                    smtp_server.sendmail(sender, all_recipients,
+                                         msg.as_string())
             except Exception as exc:
                 failed += 1
                 errors.append({

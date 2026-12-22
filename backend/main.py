@@ -47,7 +47,7 @@ from io import BytesIO
 from pathlib import Path
 from datetime import datetime
 from typing import List, Optional, Tuple
-from functools import lru_cache
+import mimetypes
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -647,7 +647,12 @@ def _send_email(to_email: str, subject: str, body: str,
     alt.attach(MIMEText(_plain_to_html(body), "html", "utf-8"))
     msg.attach(alt)
 
-    attachment = MIMEBase("application", "pdf")
+    mime_type, _ = mimetypes.guess_type(pdf_filename)
+    if mime_type:
+        maintype, subtype = mime_type.split("/", 1)
+    else:
+        maintype, subtype = "application", "octet-stream"
+    attachment = MIMEBase(maintype, subtype)
     attachment.set_payload(pdf_bytes)
     encoders.encode_base64(attachment)
     attachment.add_header("Content-Disposition", "attachment", filename=pdf_filename)
@@ -816,7 +821,6 @@ def message_preview(data: dict = Body(...)):
     role_key = data.get("role_key", "")
     hr_name = data.get("hr_name", "")
     company_name = data.get("company_name", "")
-    role_title_input = data.get("role_title", "")
     experience_years = data.get("experience_years", 4)
     template_style = data.get("template_style", "")
 
@@ -1449,7 +1453,12 @@ def send_all(db: Session = Depends(_get_db)):
             alt.attach(MIMEText(_plain_to_html(body), "html", "utf-8"))
             msg.attach(alt)
 
-            attachment = MIMEBase("application", "pdf")
+            mime_t, _ = mimetypes.guess_type(pdf_filename)
+            if mime_t:
+                mt, st = mime_t.split("/", 1)
+            else:
+                mt, st = "application", "octet-stream"
+            attachment = MIMEBase(mt, st)
             attachment.set_payload(pdf_bytes)
             _encoders.encode_base64(attachment)
             attachment.add_header("Content-Disposition", "attachment",

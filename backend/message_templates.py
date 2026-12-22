@@ -14,6 +14,7 @@ ACTIVE_ROLE_KEYS = [
     "frontend_developer",
     "backend_engineer",
     "full_stack_developer",
+    "react_native_developer",
     "seo_digital_marketing",
 ]
 
@@ -28,6 +29,7 @@ EMAIL_FRIENDLY_TITLES = {
     "frontend_developer": "Frontend Developer",
     "backend_engineer": "Backend Developer",
     "full_stack_developer": "Full-Stack Python Developer",
+    "react_native_developer": "React Native Developer",
     "software_engineer": "Software Engineer",
     "seo_digital_marketing": "Digital Marketing Specialist",
 }
@@ -71,6 +73,10 @@ ROLE_DOMAIN_TEXT = {
     "full_stack_developer": (
         "full-stack Python development, React/Next.js frontend, "
         "FastAPI/Django backend, and cloud deployment"
+    ),
+    "react_native_developer": (
+        "mobile app development, React Native, cross-platform iOS/Android, "
+        "and JavaScript/TypeScript engineering"
     ),
     "software_engineer": (
         "software development, system design, and building "
@@ -122,6 +128,10 @@ ROLE_SUMMARY_TEXT = {
     "full_stack_developer": (
         "building end-to-end web applications with Python backend "
         "(FastAPI/Django) and React/Next.js frontend"
+    ),
+    "react_native_developer": (
+        "building cross-platform mobile apps with React Native, "
+        "Expo, and native iOS/Android integrations"
     ),
     "software_engineer": (
         "designing and maintaining scalable applications, "

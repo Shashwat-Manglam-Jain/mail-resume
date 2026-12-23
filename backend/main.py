@@ -671,7 +671,7 @@ def _send_single_record(record: Record, db: Session) -> dict:
     from_email = os.getenv("SMTP_FROM", os.getenv("SMTP_USER", ""))
 
     to_result = validate_email_full(record.to_email, from_email, skip_smtp=True)
-    if not to_result["valid"]:
+    if to_result.get("score", 100) < 40:
         return {
             "id": record.id,
             "status": "failed",
@@ -1510,6 +1510,7 @@ async def send_direct(
     custom_body: str = Form(""),
     template_style: str = Form(""),
     resume_file: Optional[UploadFile] = File(None),
+    skip_validation: str = Form("false"),
 ):
     to_email = to_email.strip()
     if not to_email:
@@ -1517,12 +1518,13 @@ async def send_direct(
 
     from_email = os.getenv("SMTP_FROM", os.getenv("SMTP_USER", ""))
 
-    to_result = validate_email_full(to_email, from_email, skip_smtp=True)
-    if not to_result["valid"]:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Invalid email: {to_result['reason']}",
-        )
+    if skip_validation.lower() not in ("true", "1", "yes"):
+        to_result = validate_email_full(to_email, from_email, skip_smtp=True)
+        if to_result.get("score", 100) < 40:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid email: {to_result['reason']}",
+            )
 
     cc_list = _parse_cc_emails(cc_emails)
     valid_cc, skipped_cc = _validate_and_filter_cc(cc_list, from_email)

@@ -1,5 +1,4 @@
 import re
-import socket
 import ssl
 import smtplib
 import logging
@@ -24,6 +23,14 @@ _DISPOSABLE_DOMAINS = {
     "tempr.email", "discard.email", "mailcatch.com", "getairmail.com",
     "mohmal.com", "getnada.com", "emailondeck.com", "crazymailing.com",
     "tmail.ws", "burnermail.io", "inboxkitten.com",
+    "guerrillamail.info", "guerrillamail.net", "guerrillamail.de",
+    "mailtemp.info", "harakirimail.com", "mintemail.com",
+    "tempmailaddress.com", "tmpmail.net", "tmpmail.org",
+    "binkmail.com", "safetymail.info", "trashmail.net", "trashmail.me",
+    "mailnull.com", "mailexpire.com", "tempinbox.com",
+    "mailforspam.com", "spamgourmet.com", "mytemp.email",
+    "guerrillamailblock.com", "emailfake.com", "emltmp.com",
+    "tmpbox.net", "tempmailgen.com", "minutemail.com",
 }
 
 _ROLE_PREFIXES = {
@@ -172,6 +179,110 @@ def check_dns_health(domain: str) -> Tuple[bool, str]:
             return True, "ok (IPv6)"
         except Exception:
             return False, "domain has no A/AAAA records"
+
+
+def check_spf(domain: str) -> Tuple[bool, str]:
+    """Check if domain has an SPF record (indicates legitimate email sending)."""
+    try:
+        answers = dns.resolver.resolve(domain, "TXT")
+        for rdata in answers:
+            txt = rdata.to_text().strip('"')
+            if txt.startswith("v=spf1"):
+                if "-all" in txt:
+                    return True, "SPF record found (strict policy)"
+                elif "~all" in txt:
+                    return True, "SPF record found (soft-fail policy)"
+                elif "+all" in txt:
+                    return True, "SPF record found (permissive — weak)"
+                return True, "SPF record found"
+        return False, "no SPF record (domain may not send email)"
+    except Exception:
+        return False, "could not check SPF"
+
+
+def check_dmarc(domain: str) -> Tuple[bool, str]:
+    """Check if domain has a DMARC policy (email authentication)."""
+    try:
+        answers = dns.resolver.resolve(f"_dmarc.{domain}", "TXT")
+        for rdata in answers:
+            txt = rdata.to_text().strip('"')
+            if "v=DMARC1" in txt:
+                if "p=reject" in txt:
+                    return True, "DMARC policy: reject (strong protection)"
+                elif "p=quarantine" in txt:
+                    return True, "DMARC policy: quarantine (moderate protection)"
+                elif "p=none" in txt:
+                    return True, "DMARC policy: none (monitoring only)"
+                return True, "DMARC record found"
+        return False, "no DMARC record"
+    except dns.resolver.NXDOMAIN:
+        return False, "no DMARC record"
+    except Exception:
+        return False, "could not check DMARC"
+
+
+def check_domain_age(domain: str) -> Tuple[bool, str, Optional[int]]:
+    """Estimate domain age via SOA serial (YYYYMMDD format). Returns (ok, detail, age_days)."""
+    try:
+        answers = dns.resolver.resolve(domain, "SOA")
+        for rdata in answers:
+            serial = rdata.serial
+            serial_str = str(serial)
+            if len(serial_str) >= 8:
+                try:
+                    year = int(serial_str[:4])
+                    month = int(serial_str[4:6])
+                    day = int(serial_str[6:8])
+                    if 1990 <= year <= 2030 and 1 <= month <= 12 and 1 <= day <= 31:
+                        import datetime
+                        soa_date = datetime.date(year, month, day)
+                        today = datetime.date.today()
+                        age_days = (today - soa_date).days
+                        if age_days < 7:
+                            return False, f"domain SOA very recent ({age_days} days) — suspicious", age_days
+                        elif age_days < 30:
+                            return True, f"domain SOA updated {age_days} days ago (new domain)", age_days
+                        else:
+                            return True, f"domain SOA serial indicates established domain", age_days
+                except (ValueError, OverflowError):
+                    pass
+            return True, "SOA record found (serial format non-standard)", None
+        return True, "SOA record exists", None
+    except Exception:
+        return True, "could not check SOA", None
+
+
+_DNSBL_SERVERS = [
+    "zen.spamhaus.org",
+    "bl.spamcop.net",
+    "b.barracudacentral.org",
+]
+
+
+def check_dnsbl(domain: str) -> Tuple[bool, str]:
+    """Check domain against DNS-based blacklists."""
+    try:
+        answers = dns.resolver.resolve(domain, "A")
+        ip = str(answers[0])
+    except Exception:
+        return True, "could not resolve IP for blacklist check"
+
+    reversed_ip = ".".join(reversed(ip.split(".")))
+    listed_on = []
+
+    for bl in _DNSBL_SERVERS:
+        query = f"{reversed_ip}.{bl}"
+        try:
+            dns.resolver.resolve(query, "A")
+            listed_on.append(bl)
+        except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
+            continue
+        except Exception:
+            continue
+
+    if listed_on:
+        return False, f"domain IP blacklisted on: {', '.join(listed_on)}"
+    return True, "not on any DNS blacklist"
 
 
 def _smtp_connect(host: str, port: int, timeout: int = 10) -> Optional[smtplib.SMTP]:
@@ -340,10 +451,56 @@ def verify_smtp_rcpt(email: str, mx_hosts: List[str], from_email: str = "",
     return True, "could not connect to mail server (assuming valid for company domain)"
 
 
+def _compute_score(checks: list) -> int:
+    """Compute a 0–100 confidence score based on check results."""
+    weights = {
+        "syntax": 20,
+        "typo_check": 10,
+        "disposable": 10,
+        "role_address": 5,
+        "mx_records": 20,
+        "dns_health": 5,
+        "spf": 5,
+        "dmarc": 5,
+        "dnsbl": 5,
+        "domain_age": 5,
+        "catchall": 0,
+        "smtp_verify": 10,
+    }
+    score = 0
+    checked = set()
+    for c in checks:
+        name = c["name"]
+        checked.add(name)
+        w = weights.get(name, 0)
+        if c["ok"]:
+            score += w
+    for name, w in weights.items():
+        if name not in checked:
+            score += w * 0.5
+    return min(100, max(0, int(score)))
+
+
+def _score_label(score: int) -> str:
+    if score >= 90:
+        return "excellent"
+    elif score >= 75:
+        return "good"
+    elif score >= 50:
+        return "fair"
+    elif score >= 30:
+        return "poor"
+    return "very poor"
+
+
 def validate_email_full(email: str, from_email: str = "",
                         skip_smtp: bool = False) -> dict:
     email = email.strip().lower()
-    result = {"email": email, "valid": True, "checks": [], "suggestion": None}
+    result = {
+        "email": email, "valid": True, "checks": [],
+        "suggestion": None, "score": 0, "score_label": "",
+        "domain_info": {},
+    }
 
     # 1. Syntax
     ok, reason = validate_syntax(email)
@@ -351,7 +508,14 @@ def validate_email_full(email: str, from_email: str = "",
     if not ok:
         result["valid"] = False
         result["reason"] = reason
+        result["score"] = 0
+        result["score_label"] = "invalid"
         return result
+
+    domain = email.rsplit("@", 1)[-1]
+    is_free = domain in _FREE_PROVIDERS
+    result["domain_info"]["is_free_provider"] = is_free
+    result["domain_info"]["domain"] = domain
 
     # 2. Typo detection
     has_typo, suggestion, typo_detail = check_typo(email)
@@ -364,6 +528,8 @@ def validate_email_full(email: str, from_email: str = "",
         result["suggestion"] = suggestion
         result["valid"] = False
         result["reason"] = f"possible typo: {typo_detail}"
+        result["score"] = 10
+        result["score_label"] = "typo detected"
         return result
 
     # 3. Disposable domain
@@ -372,6 +538,8 @@ def validate_email_full(email: str, from_email: str = "",
     if not ok:
         result["valid"] = False
         result["reason"] = reason
+        result["score"] = 5
+        result["score_label"] = "disposable"
         return result
 
     # 4. Role address
@@ -379,12 +547,13 @@ def validate_email_full(email: str, from_email: str = "",
     result["checks"].append({"name": "role_address", "ok": ok, "detail": reason})
 
     # 5. MX records
-    domain = email.rsplit("@", 1)[-1]
     mx_ok, mx_reason, mx_hosts = check_mx(domain)
     result["checks"].append({"name": "mx_records", "ok": mx_ok, "detail": mx_reason})
     if not mx_ok:
         result["valid"] = False
         result["reason"] = mx_reason
+        result["score"] = _compute_score(result["checks"])
+        result["score_label"] = _score_label(result["score"])
         return result
 
     # 6. DNS health
@@ -393,13 +562,43 @@ def validate_email_full(email: str, from_email: str = "",
     if not dns_ok and not mx_ok:
         result["valid"] = False
         result["reason"] = "domain DNS is not healthy"
+        result["score"] = _compute_score(result["checks"])
+        result["score_label"] = _score_label(result["score"])
         return result
+
+    # 7. SPF record
+    spf_ok, spf_detail = check_spf(domain)
+    result["checks"].append({"name": "spf", "ok": spf_ok, "detail": spf_detail})
+    result["domain_info"]["has_spf"] = spf_ok
+
+    # 8. DMARC record
+    dmarc_ok, dmarc_detail = check_dmarc(domain)
+    result["checks"].append({"name": "dmarc", "ok": dmarc_ok, "detail": dmarc_detail})
+    result["domain_info"]["has_dmarc"] = dmarc_ok
+
+    # 9. DNS Blacklist check
+    dnsbl_ok, dnsbl_detail = check_dnsbl(domain)
+    result["checks"].append({"name": "dnsbl", "ok": dnsbl_ok, "detail": dnsbl_detail})
+    if not dnsbl_ok:
+        result["valid"] = False
+        result["reason"] = dnsbl_detail
+        result["score"] = _compute_score(result["checks"])
+        result["score_label"] = _score_label(result["score"])
+        return result
+
+    # 10. Domain age (SOA-based)
+    age_ok, age_detail, age_days = check_domain_age(domain)
+    result["checks"].append({"name": "domain_age", "ok": age_ok, "detail": age_detail})
+    if age_days is not None:
+        result["domain_info"]["domain_age_days"] = age_days
 
     if skip_smtp:
         result["reason"] = "passed (SMTP check skipped)"
+        result["score"] = _compute_score(result["checks"])
+        result["score_label"] = _score_label(result["score"])
         return result
 
-    # 7. Catch-all detection
+    # 11. Catch-all detection
     is_catchall = detect_catchall(domain, mx_hosts, from_email)
     if is_catchall is True:
         result["checks"].append({
@@ -407,7 +606,10 @@ def validate_email_full(email: str, from_email: str = "",
             "ok": True,
             "detail": "domain accepts all addresses (catch-all) — cannot verify individual mailbox",
         })
+        result["domain_info"]["is_catchall"] = True
         result["reason"] = "domain is catch-all — address accepted but cannot confirm it actually exists"
+        result["score"] = _compute_score(result["checks"])
+        result["score_label"] = _score_label(result["score"])
         return result
     elif is_catchall is False:
         result["checks"].append({
@@ -415,6 +617,7 @@ def validate_email_full(email: str, from_email: str = "",
             "ok": True,
             "detail": "not catch-all — individual verification possible",
         })
+        result["domain_info"]["is_catchall"] = False
     else:
         result["checks"].append({
             "name": "catchall",
@@ -422,13 +625,17 @@ def validate_email_full(email: str, from_email: str = "",
             "detail": "could not determine catch-all status",
         })
 
-    # 8. SMTP RCPT TO verification
+    # 12. SMTP RCPT TO verification
     ok, reason = verify_smtp_rcpt(email, mx_hosts, from_email)
     result["checks"].append({"name": "smtp_verify", "ok": ok, "detail": reason})
     if not ok:
         result["valid"] = False
         result["reason"] = reason
+        result["score"] = _compute_score(result["checks"])
+        result["score_label"] = _score_label(result["score"])
         return result
 
     result["reason"] = "all checks passed"
+    result["score"] = _compute_score(result["checks"])
+    result["score_label"] = _score_label(result["score"])
     return result

@@ -532,15 +532,31 @@ export default function Home() {
                   <strong>{validation.valid ? "\u2713 VALID" : "\u2717 INVALID"}: {validation.email}</strong>
                   <span className="validation-reason">{validation.reason}</span>
                 </div>
+                {validation.score !== undefined && (
+                  <div className="validation-score">
+                    <div className="score-bar-track">
+                      <div className="score-bar-fill" style={{ width: `${validation.score}%`, background: validation.score >= 75 ? "#22c55e" : validation.score >= 50 ? "#f59e0b" : "#ef4444" }} />
+                    </div>
+                    <span className="score-text">{validation.score}/100 — {validation.score_label}</span>
+                  </div>
+                )}
                 {validation.suggestion && (
                   <div className="validation-suggestion">
                     Did you mean <strong>{validation.suggestion}</strong>?
                     <button type="button" className="btn-use-suggestion" onClick={() => { updateForm("to_email", validation.suggestion); setValidation(null); }}>Use this</button>
                   </div>
                 )}
+                {validation.domain_info && (validation.domain_info.is_free_provider || validation.domain_info.has_spf || validation.domain_info.has_dmarc) && (
+                  <div className="domain-info-tags">
+                    {validation.domain_info.is_free_provider && <span className="domain-tag tag-info">Free Provider</span>}
+                    {validation.domain_info.has_spf && <span className="domain-tag tag-pass">SPF</span>}
+                    {validation.domain_info.has_dmarc && <span className="domain-tag tag-pass">DMARC</span>}
+                    {validation.domain_info.is_catchall && <span className="domain-tag tag-warn">Catch-All</span>}
+                  </div>
+                )}
                 <div className="validation-checks">
                   {(validation.checks || []).map((c, i) => (
-                    <span key={i} className={`check-badge ${c.ok ? "check-pass" : "check-fail"}`}>{c.ok ? "\u2713" : "\u2717"} {c.name}</span>
+                    <span key={i} className={`check-badge ${c.ok ? "check-pass" : "check-fail"}`} title={c.detail}>{c.ok ? "\u2713" : "\u2717"} {c.name.replace(/_/g, " ")}</span>
                   ))}
                 </div>
               </div>

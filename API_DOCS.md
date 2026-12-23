@@ -138,9 +138,9 @@ curl -X POST http://localhost:8001/message-preview \
 
 ---
 
-### 3. Email Validation
+### 3. Email Validation (Enhanced)
 
-**`POST /validate-email`** - Validate an email address (syntax, domain, MX, disposable check)
+**`POST /validate-email`** - Full email verification with 12 checks and confidence score
 
 ```bash
 curl -X POST http://localhost:8001/validate-email \
@@ -148,20 +148,61 @@ curl -X POST http://localhost:8001/validate-email \
   -d '{"email": "hr@google.com", "skip_smtp": false}'
 ```
 
+**Parameters:**
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `email` | string | required | Email address to validate |
+| `skip_smtp` | bool | `false` | Skip SMTP mailbox verification (faster but less accurate) |
+
 **Response:**
 ```json
 {
   "valid": true,
   "email": "hr@google.com",
-  "reason": "All checks passed",
+  "reason": "all checks passed",
   "suggestion": null,
+  "score": 95,
+  "score_label": "excellent",
+  "domain_info": {
+    "is_free_provider": false,
+    "domain": "google.com",
+    "has_spf": true,
+    "has_dmarc": true,
+    "is_catchall": false,
+    "domain_age_days": 1200
+  },
   "checks": [
-    {"name": "Syntax", "ok": true, "detail": "Valid format"},
-    {"name": "Typo", "ok": true, "detail": "No typo detected"},
-    {"name": "Disposable", "ok": true, "detail": "Not disposable"},
-    {"name": "MX", "ok": true, "detail": "MX records found"}
+    {"name": "syntax", "ok": true, "detail": "ok"},
+    {"name": "typo_check", "ok": true, "detail": "ok"},
+    {"name": "disposable", "ok": true, "detail": "ok"},
+    {"name": "role_address", "ok": true, "detail": "ok"},
+    {"name": "mx_records", "ok": true, "detail": "ok"},
+    {"name": "dns_health", "ok": true, "detail": "ok"},
+    {"name": "spf", "ok": true, "detail": "SPF record found (strict policy)"},
+    {"name": "dmarc", "ok": true, "detail": "DMARC policy: reject (strong protection)"},
+    {"name": "dnsbl", "ok": true, "detail": "not on any DNS blacklist"},
+    {"name": "domain_age", "ok": true, "detail": "domain SOA serial indicates established domain"},
+    {"name": "catchall", "ok": true, "detail": "not catch-all"},
+    {"name": "smtp_verify", "ok": true, "detail": "ok"}
   ]
 }
+```
+
+**Checks performed (in order):**
+1. **syntax** — RFC-compliant email format validation
+2. **typo_check** — Detects 50+ common domain typos (gmial→gmail, etc.) with auto-suggestion
+3. **disposable** — Blocks 50+ known disposable/temporary email providers
+4. **role_address** — Flags system addresses (noreply, postmaster, bounce, etc.)
+5. **mx_records** — DNS MX record lookup (can the domain receive email?)
+6. **dns_health** — A/AAAA record verification
+7. **spf** — SPF record check (email authentication policy)
+8. **dmarc** — DMARC policy check (email protection level)
+9. **dnsbl** — DNS Blacklist check (Spamhaus, SpamCop, Barracuda)
+10. **domain_age** — SOA-based domain age estimation (flags very new domains)
+11. **catchall** — Detects catch-all domains that accept any address
+12. **smtp_verify** — RCPT TO mailbox existence verification
+
+**Score ranges:** 90-100 = excellent, 75-89 = good, 50-74 = fair, 30-49 = poor, 0-29 = very poor
 ```
 
 ---

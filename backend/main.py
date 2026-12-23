@@ -1499,7 +1499,6 @@ def send_all(db: Session = Depends(_get_db)):
 
 @app.post("/send-direct")
 async def send_direct(
-    background_tasks: BackgroundTasks,
     to_email: str = Form(...),
     cc_emails: str = Form(""),
     hr_name: str = Form(""),
@@ -1558,17 +1557,21 @@ async def send_direct(
         role_slug = _get_role_title(role_key).replace(" ", "_")
         pdf_filename = f"{name_slug}_{role_slug}_Resume.pdf"
 
-    background_tasks.add_task(
-        _send_email, to_email, subject, body, pdf_bytes, pdf_filename,
-        cc_emails=valid_cc,
-    )
-
-    return {
-        "status": "queued",
-        "to": to_email,
-        "cc_sent": valid_cc,
-        "skipped_cc": skipped_cc,
-        "resume": "uploaded" if used_uploaded else "generated",
-    }
+    try:
+        _send_email(to_email, subject, body, pdf_bytes, pdf_filename,
+                     cc_emails=valid_cc)
+        return {
+            "status": "sent",
+            "to": to_email,
+            "cc_sent": valid_cc,
+            "skipped_cc": skipped_cc,
+            "resume": "uploaded" if used_uploaded else "generated",
+        }
+    except Exception as exc:
+        logger.error("SMTP send failed for %s: %s", to_email, exc)
+        raise HTTPException(
+            status_code=502,
+            detail=f"Email send failed: {exc}",
+        )
 
 

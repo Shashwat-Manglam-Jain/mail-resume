@@ -30,6 +30,15 @@ _DISPOSABLE_DOMAINS = {
     "mailforspam.com", "spamgourmet.com", "mytemp.email",
     "guerrillamailblock.com", "emailfake.com", "emltmp.com",
     "tmpbox.net", "tempmailgen.com", "minutemail.com",
+    "tempmail.net", "tempmail.de", "tempmail.eu",
+    "0-mail.com", "0815.ru", "0clickemail.com",
+    "1usemail.com", "2prong.com", "33mail.com",
+    "guerrillamail.org", "maildrop.cc",
+    "throwam.com", "trash-mail.com", "trashmail.org",
+    "wegwerfmail.de", "wegwerfemail.de",
+    "tempinbox.co.uk", "tempemail.net", "tempemail.com",
+    "fakemailgenerator.com", "emailisvalid.com",
+    "mailscrap.com", "mailzilla.com",
 }
 
 _ROLE_PREFIXES = {
@@ -128,6 +137,48 @@ def check_disposable(email: str) -> Tuple[bool, str]:
     return True, "ok"
 
 
+_RESERVED_DOMAINS = {
+    "example.com", "example.org", "example.net",
+    "test.com", "test.org", "test.net",
+    "localhost", "localhost.localdomain",
+    "invalid",
+}
+
+_RESERVED_TLDS = {
+    "localhost", "local", "internal", "invalid", "test", "example",
+}
+
+
+def check_reserved_domain(email: str) -> Tuple[bool, str]:
+    domain = email.strip().lower().rsplit("@", 1)[-1]
+    if domain in _RESERVED_DOMAINS:
+        return False, f"reserved domain: {domain} (cannot receive email)"
+    tld = domain.rsplit(".", 1)[-1] if "." in domain else domain
+    if tld in _RESERVED_TLDS:
+        return False, f"reserved TLD: .{tld} (not a real email domain)"
+    if domain.endswith(".localhost") or domain == "localhost":
+        return False, "localhost domain (cannot receive external email)"
+    return True, "ok"
+
+
+def check_private_ip(domain: str) -> Tuple[bool, str]:
+    """Check if domain resolves to a private/loopback IP."""
+    import ipaddress
+    try:
+        answers = dns.resolver.resolve(domain, "A")
+        for rdata in answers:
+            ip = ipaddress.ip_address(str(rdata))
+            if ip.is_loopback:
+                return False, f"domain resolves to loopback ({ip})"
+            if ip.is_private:
+                return False, f"domain resolves to private IP ({ip})"
+            if ip.is_reserved:
+                return False, f"domain resolves to reserved IP ({ip})"
+    except Exception:
+        pass
+    return True, "ok"
+
+
 def check_role_address(email: str) -> Tuple[bool, str]:
     local = email.strip().lower().rsplit("@", 1)[0]
     for prefix in _ROLE_PREFIXES:
@@ -146,6 +197,10 @@ def check_mx(domain: str) -> Tuple[bool, str, List[str]]:
         answers = dns.resolver.resolve(domain, "MX")
         mx_hosts = [str(r.exchange).rstrip(".")
                     for r in sorted(answers, key=lambda r: r.preference)]
+        mx_hosts = [h for h in mx_hosts if h and h != ""]
+        if not mx_hosts:
+            _mx_cache[domain] = None
+            return False, "null MX — domain explicitly does not accept email", []
         _mx_cache[domain] = mx_hosts
         return True, "ok", mx_hosts
     except dns.resolver.NXDOMAIN:
@@ -180,12 +235,20 @@ def check_dns_health(domain: str) -> Tuple[bool, str]:
             return False, "domain has no A/AAAA records"
 
 
+def _join_txt(rdata) -> str:
+    """Join multi-string TXT record into a single string."""
+    if hasattr(rdata, "strings"):
+        return "".join(s.decode("utf-8", errors="replace") if isinstance(s, bytes) else s
+                       for s in rdata.strings)
+    return rdata.to_text().strip('"')
+
+
 def check_spf(domain: str) -> Tuple[bool, str]:
     """Check if domain has an SPF record (indicates legitimate email sending)."""
     try:
         answers = dns.resolver.resolve(domain, "TXT")
         for rdata in answers:
-            txt = rdata.to_text().strip('"')
+            txt = _join_txt(rdata)
             if txt.startswith("v=spf1"):
                 if "-all" in txt:
                     return True, "SPF record found (strict policy)"
@@ -204,7 +267,7 @@ def check_dmarc(domain: str) -> Tuple[bool, str]:
     try:
         answers = dns.resolver.resolve(f"_dmarc.{domain}", "TXT")
         for rdata in answers:
-            txt = rdata.to_text().strip('"')
+            txt = _join_txt(rdata)
             if "v=DMARC1" in txt:
                 if "p=reject" in txt:
                     return True, "DMARC policy: reject (strong protection)"
@@ -469,18 +532,20 @@ def verify_smtp_rcpt(email: str, mx_hosts: List[str], from_email: str = "",
 def _compute_score(checks: list) -> int:
     """Compute a 0–100 confidence score based on check results."""
     weights = {
-        "syntax": 20,
+        "syntax": 15,
         "typo_check": 10,
         "disposable": 10,
+        "reserved_domain": 10,
         "role_address": 5,
-        "mx_records": 20,
+        "mx_records": 15,
         "dns_health": 5,
+        "private_ip": 5,
         "spf": 5,
         "dmarc": 5,
         "dnsbl": 5,
         "domain_age": 5,
         "catchall": 0,
-        "smtp_verify": 10,
+        "smtp_verify": 5,
     }
     score = 0
     checked = set()
@@ -557,11 +622,21 @@ def validate_email_full(email: str, from_email: str = "",
         result["score_label"] = "disposable"
         return result
 
-    # 4. Role address
+    # 4. Reserved domain / TLD
+    ok, reason = check_reserved_domain(email)
+    result["checks"].append({"name": "reserved_domain", "ok": ok, "detail": reason})
+    if not ok:
+        result["valid"] = False
+        result["reason"] = reason
+        result["score"] = 10
+        result["score_label"] = "reserved"
+        return result
+
+    # 5. Role address
     ok, reason = check_role_address(email)
     result["checks"].append({"name": "role_address", "ok": ok, "detail": reason})
 
-    # 5. MX records
+    # 6. MX records
     mx_ok, mx_reason, mx_hosts = check_mx(domain)
     result["checks"].append({"name": "mx_records", "ok": mx_ok, "detail": mx_reason})
     if not mx_ok:
@@ -571,7 +646,7 @@ def validate_email_full(email: str, from_email: str = "",
         result["score_label"] = _score_label(result["score"])
         return result
 
-    # 6. DNS health
+    # 7. DNS health
     dns_ok, dns_reason = check_dns_health(domain)
     result["checks"].append({"name": "dns_health", "ok": dns_ok, "detail": dns_reason})
     if not dns_ok and not mx_ok:
@@ -581,7 +656,17 @@ def validate_email_full(email: str, from_email: str = "",
         result["score_label"] = _score_label(result["score"])
         return result
 
-    # 7. SPF record
+    # 8. Private/loopback IP check
+    ip_ok, ip_detail = check_private_ip(domain)
+    result["checks"].append({"name": "private_ip", "ok": ip_ok, "detail": ip_detail})
+    if not ip_ok:
+        result["valid"] = False
+        result["reason"] = ip_detail
+        result["score"] = _compute_score(result["checks"])
+        result["score_label"] = _score_label(result["score"])
+        return result
+
+    # 9. SPF record
     spf_ok, spf_detail = check_spf(domain)
     result["checks"].append({"name": "spf", "ok": spf_ok, "detail": spf_detail})
     result["domain_info"]["has_spf"] = spf_ok

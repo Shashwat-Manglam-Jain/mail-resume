@@ -671,12 +671,11 @@ def _send_single_record(record: Record, db: Session) -> dict:
     from_email = os.getenv("SMTP_FROM", os.getenv("SMTP_USER", ""))
 
     to_result = validate_email_full(record.to_email, from_email, skip_smtp=True)
-    if to_result.get("score", 100) < 40:
+    if not to_result["valid"]:
         return {
             "id": record.id,
             "status": "failed",
             "error": f"TO validation failed: {to_result['reason']}",
-            "checks": to_result["checks"],
         }
 
     cc_list = _parse_cc_emails(record.cc_emails)
@@ -1519,7 +1518,7 @@ async def send_direct(
 
     if skip_validation.lower() not in ("true", "1", "yes"):
         to_result = validate_email_full(to_email, from_email, skip_smtp=True)
-        if to_result.get("score", 100) < 40:
+        if not to_result["valid"]:
             raise HTTPException(
                 status_code=400,
                 detail=f"Invalid email: {to_result['reason']}",

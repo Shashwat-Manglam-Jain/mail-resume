@@ -203,7 +203,6 @@ curl -X POST http://localhost:8001/validate-email \
 12. **smtp_verify** — RCPT TO mailbox existence verification
 
 **Score ranges:** 90-100 = excellent, 75-89 = good, 50-74 = fair, 30-49 = poor, 0-29 = very poor
-```
 
 ---
 

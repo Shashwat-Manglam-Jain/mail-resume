@@ -11,8 +11,7 @@ logger = logging.getLogger(__name__)
 
 _EMAIL_RE = re.compile(
     r"^[a-zA-Z0-9](?:[a-zA-Z0-9._%+\-]*[a-zA-Z0-9])?@"
-    r"[a-zA-Z0-9](?:[a-zA-Z0-9\-]*[a-zA-Z0-9])?\."
-    r"(?:[a-zA-Z]{2,}\.?)+$"
+    r"(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$"
 )
 
 _DISPOSABLE_DOMAINS = {
@@ -222,7 +221,9 @@ def check_dmarc(domain: str) -> Tuple[bool, str]:
 
 
 def check_domain_age(domain: str) -> Tuple[bool, str, Optional[int]]:
-    """Estimate domain age via SOA serial (YYYYMMDD format). Returns (ok, detail, age_days)."""
+    """Check domain has SOA record (indicates real domain). Returns (ok, detail, age_days).
+    SOA serial reflects last DNS change, not domain creation — used only as an indicator.
+    """
     try:
         answers = dns.resolver.resolve(domain, "SOA")
         for rdata in answers:
@@ -239,15 +240,15 @@ def check_domain_age(domain: str) -> Tuple[bool, str, Optional[int]]:
                         today = datetime.date.today()
                         age_days = (today - soa_date).days
                         if age_days < 7:
-                            return False, f"domain SOA very recent ({age_days} days) — suspicious", age_days
-                        elif age_days < 30:
-                            return True, f"domain SOA updated {age_days} days ago (new domain)", age_days
+                            return True, f"DNS recently updated ({age_days} days ago)", age_days
                         else:
-                            return True, f"domain SOA serial indicates established domain", age_days
+                            return True, "established domain", age_days
                 except (ValueError, OverflowError):
                     pass
-            return True, "SOA record found (serial format non-standard)", None
+            return True, "SOA record found", None
         return True, "SOA record exists", None
+    except dns.resolver.NXDOMAIN:
+        return False, "domain does not exist (no SOA)", None
     except Exception:
         return True, "could not check SOA", None
 
@@ -259,29 +260,37 @@ _DNSBL_SERVERS = [
 ]
 
 
-def check_dnsbl(domain: str) -> Tuple[bool, str]:
-    """Check domain against DNS-based blacklists."""
-    try:
-        answers = dns.resolver.resolve(domain, "A")
-        ip = str(answers[0])
-    except Exception:
-        return True, "could not resolve IP for blacklist check"
-
-    reversed_ip = ".".join(reversed(ip.split(".")))
-    listed_on = []
-
-    for bl in _DNSBL_SERVERS:
-        query = f"{reversed_ip}.{bl}"
+def check_dnsbl(domain: str, mx_hosts: Optional[List[str]] = None) -> Tuple[bool, str]:
+    """Check mail server IPs against DNS-based blacklists."""
+    ips_to_check = set()
+    hosts = mx_hosts or []
+    if not hosts:
+        hosts = [domain]
+    for host in hosts[:3]:
         try:
-            dns.resolver.resolve(query, "A")
-            listed_on.append(bl)
-        except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
-            continue
+            answers = dns.resolver.resolve(host, "A")
+            for a in answers:
+                ips_to_check.add(str(a))
         except Exception:
             continue
+    if not ips_to_check:
+        return True, "could not resolve IPs for blacklist check"
+
+    listed_on = []
+    for ip in ips_to_check:
+        reversed_ip = ".".join(reversed(ip.split(".")))
+        for bl in _DNSBL_SERVERS:
+            query = f"{reversed_ip}.{bl}"
+            try:
+                dns.resolver.resolve(query, "A")
+                listed_on.append(f"{ip} on {bl}")
+            except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
+                continue
+            except Exception:
+                continue
 
     if listed_on:
-        return False, f"domain IP blacklisted on: {', '.join(listed_on)}"
+        return False, f"mail server blacklisted: {', '.join(listed_on[:3])}"
     return True, "not on any DNS blacklist"
 
 
@@ -315,11 +324,14 @@ def _smtp_connect(host: str, port: int, timeout: int = 10) -> Optional[smtplib.S
 
 
 def _probe_rcpt(smtp: smtplib.SMTP, from_email: str, to_email: str) -> Tuple[int, str]:
-    """Send MAIL FROM + RCPT TO and return (code, message)."""
+    """Send MAIL FROM + RCPT TO and return (code, message).
+    Returns -2 for MAIL FROM rejection (distinct from RCPT TO results).
+    """
     try:
-        code, _ = smtp.mail(from_email)
+        code, msg = smtp.mail(from_email)
         if code != 250:
-            return code, "MAIL FROM rejected"
+            msg_str = msg.decode("utf-8", errors="replace") if isinstance(msg, bytes) else str(msg)
+            return -2, f"MAIL FROM rejected: {msg_str[:100]}"
         code, msg = smtp.rcpt(to_email)
         msg_str = msg.decode("utf-8", errors="replace") if isinstance(msg, bytes) else str(msg)
         return code, msg_str
@@ -357,7 +369,9 @@ def detect_catchall(domain: str, mx_hosts: List[str], from_email: str = "",
             try:
                 code, _ = _probe_rcpt(smtp, from_email, fake_email)
                 smtp.quit()
-                if code == 250:
+                if code == -2:
+                    continue
+                elif code == 250:
                     _catchall_cache[domain] = True
                     return True
                 elif code in (550, 551, 552, 553):
@@ -386,10 +400,10 @@ def verify_smtp_rcpt(email: str, mx_hosts: List[str], from_email: str = "",
         elif cached is False:
             return False, "mailbox does not exist (cached)"
 
-    if not from_email:
-        from_email = "verify@gmail.com"
-
     domain = email.rsplit("@", 1)[-1]
+
+    if not from_email:
+        from_email = f"verify@{domain}"
 
     for mx_host in mx_hosts[:3]:
         for port in (25, 587):
@@ -407,6 +421,9 @@ def verify_smtp_rcpt(email: str, mx_hosts: List[str], from_email: str = "",
                     pass
                 continue
 
+            if code == -2:
+                continue
+
             msg_lower = msg_str.lower()
 
             if code == 250:
@@ -414,28 +431,30 @@ def verify_smtp_rcpt(email: str, mx_hosts: List[str], from_email: str = "",
                 return True, "ok"
 
             elif code in (550, 551, 552, 553):
-                reject_phrases = (
+                mailbox_gone_phrases = (
                     "does not exist", "user unknown", "no such user",
-                    "mailbox not found", "recipient rejected", "invalid",
-                    "not found", "unknown user", "disabled", "inactive",
-                    "doesn't exist", "is not valid", "not a valid",
-                    "address rejected", "mailbox unavailable",
+                    "mailbox not found", "not found", "unknown user",
+                    "disabled", "inactive", "doesn't exist",
+                    "is not valid", "not a valid", "mailbox unavailable",
                     "user not found", "unknown recipient",
-                    "undeliverable", "delivery not allowed",
+                    "undeliverable", "no mailbox",
                 )
-                if any(p in msg_lower for p in reject_phrases) or code == 550:
+                policy_phrases = (
+                    "relay", "access denied", "not allowed",
+                    "policy", "blocked", "blacklist", "spf",
+                    "dmarc", "rejected by", "authentication",
+                )
+                if any(p in msg_lower for p in policy_phrases):
+                    continue
+                if any(p in msg_lower for p in mailbox_gone_phrases):
                     _vrfy_cache[cache_key] = False
                     return False, f"mailbox does not exist (code {code})"
-
-                _vrfy_cache[cache_key] = False
-                return False, f"rejected: {msg_str[:120]}"
+                continue
 
             elif code in (451, 452):
-                # Greylisting — server says "try later", address likely exists
                 return True, "greylisted (temporarily deferred, likely valid)"
 
             elif code == 421:
-                # Rate limited — try next MX
                 continue
 
             elif code == -1:
@@ -444,11 +463,7 @@ def verify_smtp_rcpt(email: str, mx_hosts: List[str], from_email: str = "",
             else:
                 return True, f"inconclusive (code {code})"
 
-    # All MX hosts unreachable on all ports
-    # For free providers this is suspicious, for company domains it's common
-    if domain in _FREE_PROVIDERS:
-        return False, f"could not verify on {domain} (free provider — likely invalid)"
-    return True, "could not connect to mail server (assuming valid for company domain)"
+    return True, "could not connect to mail server (assuming valid)"
 
 
 def _compute_score(checks: list) -> int:
@@ -576,15 +591,10 @@ def validate_email_full(email: str, from_email: str = "",
     result["checks"].append({"name": "dmarc", "ok": dmarc_ok, "detail": dmarc_detail})
     result["domain_info"]["has_dmarc"] = dmarc_ok
 
-    # 9. DNS Blacklist check
-    dnsbl_ok, dnsbl_detail = check_dnsbl(domain)
+    # 9. DNS Blacklist check (uses MX host IPs, not domain web IP)
+    # Non-blocking: large providers sometimes appear on blacklists (false positives)
+    dnsbl_ok, dnsbl_detail = check_dnsbl(domain, mx_hosts)
     result["checks"].append({"name": "dnsbl", "ok": dnsbl_ok, "detail": dnsbl_detail})
-    if not dnsbl_ok:
-        result["valid"] = False
-        result["reason"] = dnsbl_detail
-        result["score"] = _compute_score(result["checks"])
-        result["score_label"] = _score_label(result["score"])
-        return result
 
     # 10. Domain age (SOA-based)
     age_ok, age_detail, age_days = check_domain_age(domain)

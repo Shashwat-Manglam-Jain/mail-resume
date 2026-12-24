@@ -282,15 +282,17 @@ def _refresh_profile():
     if NeonSessionLocal:
         try:
             ndb = NeonSessionLocal()
-            row = ndb.query(ProfileModel).first()
-            ndb.close()
-            if row:
-                db_profile = {}
-                for field in env_profile:
-                    val = getattr(row, field, "")
-                    db_profile[field] = val if val else env_profile[field]
-                _cache_set("profile", db_profile)
-                return
+            try:
+                row = ndb.query(ProfileModel).first()
+                if row:
+                    db_profile = {}
+                    for field in env_profile:
+                        val = getattr(row, field, "")
+                        db_profile[field] = val if val else env_profile[field]
+                    _cache_set("profile", db_profile)
+                    return
+            finally:
+                ndb.close()
         except Exception:
             pass
     _cache_set("profile", env_profile)

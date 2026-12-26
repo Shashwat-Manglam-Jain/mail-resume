@@ -80,13 +80,21 @@ ROLE_PROJECTS = {
             ],
         },
     ],
-    "ai_ml_engineer": [
+    "ai_ml_data_science": [
         {
             "name": "RAG-Powered Document Q&A System",
             "tech": "LangChain, FAISS, FastAPI, React, OpenAI",
             "bullets": [
                 "Retrieval-augmented generation system that indexes 10K+ documents and answers natural language queries with source citations and confidence scores.",
                 "Built chunking pipeline with semantic splitting, vector embeddings via OpenAI, and hybrid search combining dense retrieval with BM25.",
+            ],
+        },
+        {
+            "name": "Predictive Customer Churn Platform",
+            "tech": "XGBoost, Scikit-learn, FastAPI, React, MLflow",
+            "bullets": [
+                "End-to-end churn prediction system with feature engineering, model training, and real-time scoring API serving predictions for 50K+ users.",
+                "Built interactive dashboard showing risk segments, feature importance, and intervention recommendations for the customer success team.",
             ],
         },
         {
@@ -129,32 +137,6 @@ ROLE_PROJECTS = {
             "bullets": [
                 "Modular ETL framework with dependency management, incremental loads, and automated data quality checks across 50+ data sources.",
                 "Self-service data pipeline provisioning for analysts with templated DAGs and configuration-driven transformations.",
-            ],
-        },
-    ],
-    "data_scientist": [
-        {
-            "name": "Predictive Customer Churn Platform",
-            "tech": "XGBoost, Scikit-learn, FastAPI, React, MLflow",
-            "bullets": [
-                "End-to-end churn prediction system with feature engineering, model training, and real-time scoring API serving predictions for 50K+ users.",
-                "Built interactive dashboard showing risk segments, feature importance, and intervention recommendations for the customer success team.",
-            ],
-        },
-        {
-            "name": "Time Series Forecasting Service",
-            "tech": "Prophet, LightGBM, FastAPI, PostgreSQL, Plotly",
-            "bullets": [
-                "Multi-variate time series forecasting API supporting demand forecasting, revenue prediction, and anomaly detection with configurable horizons.",
-                "Achieved 8% MAPE on 12-month revenue forecasts with automated model selection and ensemble methods.",
-            ],
-        },
-        {
-            "name": "A/B Testing & Experimentation Framework",
-            "tech": "Python, Bayesian Statistics, PostgreSQL, React",
-            "bullets": [
-                "Statistical experimentation platform with Bayesian A/B testing, sequential analysis, and early stopping for product experiments.",
-                "Self-service UI for designing experiments, monitoring results, and generating statistical reports with automated significance detection.",
             ],
         },
     ],

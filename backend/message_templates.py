@@ -5,9 +5,8 @@ based on the selected role. Nine styles available.
 
 ACTIVE_ROLE_KEYS = [
     "python_developer",
-    "ai_ml_engineer",
+    "ai_ml_data_science",
     "data_engineer",
-    "data_scientist",
     "cloud_devops_engineer",
     "software_engineer",
     "software_tester_qa",
@@ -20,9 +19,8 @@ ACTIVE_ROLE_KEYS = [
 
 EMAIL_FRIENDLY_TITLES = {
     "python_developer": "Python Developer",
-    "ai_ml_engineer": "AI/ML Engineer",
+    "ai_ml_data_science": "AI/ML & Data Science Engineer",
     "data_engineer": "Data Engineer",
-    "data_scientist": "Data Scientist",
     "data_analyst_bi": "Data Analyst",
     "cloud_devops_engineer": "DevOps Engineer",
     "software_tester_qa": "QA Engineer",
@@ -38,17 +36,13 @@ ROLE_DOMAIN_TEXT = {
     "python_developer": (
         "Python development, REST API engineering, and backend services"
     ),
-    "ai_ml_engineer": (
-        "AI/ML engineering, Python backend development, REST APIs, "
-        "and GenAI/LLM integrations"
+    "ai_ml_data_science": (
+        "AI/ML engineering, GenAI/LLM systems, data science, "
+        "statistical modeling, and production ML pipelines"
     ),
     "data_engineer": (
         "data engineering, ETL pipelines, PySpark/data processing, "
         "and cloud data services"
-    ),
-    "data_scientist": (
-        "data science, statistical modeling, machine learning, "
-        "and data analysis"
     ),
     "data_analyst_bi": (
         "data analysis, business intelligence, reporting, "
@@ -93,17 +87,13 @@ ROLE_SUMMARY_TEXT = {
         "building and maintaining scalable backend services, "
         "REST APIs, and Python-based applications"
     ),
-    "ai_ml_engineer": (
-        "building AI/ML solutions, scalable backend systems, "
-        "REST APIs, and GenAI/LLM integration POCs"
+    "ai_ml_data_science": (
+        "building AI/ML solutions, GenAI/LLM systems, predictive models, "
+        "and deploying data science pipelines to production"
     ),
     "data_engineer": (
         "designing and maintaining data pipelines, ETL workflows, "
         "and cloud-based data infrastructure"
-    ),
-    "data_scientist": (
-        "building ML models, statistical analysis, and "
-        "data-driven decision making"
     ),
     "data_analyst_bi": (
         "data analysis, dashboard development, and "

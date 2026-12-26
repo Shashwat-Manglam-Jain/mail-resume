@@ -12,7 +12,7 @@ curl -X POST http://localhost:8001/send-direct \
   -F "to_email=hr@company.com" \
   -F "hr_name=John" \
   -F "company_name=Google" \
-  -F "role_key=ai_ml_engineer" \
+  -F "role_key=ai_ml_data_science" \
   -F "experience_years=4" \
   -F "template_style=highlights"
 ```
@@ -43,20 +43,19 @@ curl -X POST http://localhost:8001/send-direct \
 
 ## Available Roles
 
-| Role Key | Friendly Title | Skill Categories |
-|---|---|---|
-| `python_developer` | Python Developer | 10 |
-| `ai_ml_engineer` | AI/ML Engineer | 12 |
-| `data_engineer` | Data Engineer | 10 |
-| `data_scientist` | Data Scientist | 12 |
-| `cloud_devops_engineer` | DevOps Engineer | 10 |
-| `software_engineer` | Software Engineer | 10 |
-| `software_tester_qa` | QA Engineer | 12 |
-| `frontend_developer` | Frontend Developer | 12 |
-| `backend_engineer` | Backend Developer | 12 |
-| `full_stack_developer` | Full-Stack Python Developer | 12 |
-| `react_native_developer` | React Native Developer | 12 |
-| `seo_digital_marketing` | Digital Marketing Specialist | 6 |
+| Role Key | Friendly Title | Skill Categories | ATS Keywords |
+|---|---|---|---|
+| `python_developer` | Python Developer | 11 | 99 |
+| `ai_ml_data_science` | AI/ML & Data Science Engineer | 16 | 153 |
+| `data_engineer` | Data Engineer | 11 | ~95 |
+| `cloud_devops_engineer` | DevOps Engineer | 11 | ~90 |
+| `software_engineer` | Software Engineer | 11 | ~90 |
+| `software_tester_qa` | QA Engineer | 12 | ~85 |
+| `frontend_developer` | Frontend Developer | 12 | ~85 |
+| `backend_engineer` | Backend Developer | 13 | 102 |
+| `full_stack_developer` | Full-Stack Python Developer | 12 | ~90 |
+| `react_native_developer` | React Native Developer | 12 | ~85 |
+| `seo_digital_marketing` | Digital Marketing Specialist | 6 | ~55 |
 
 ## Email Template Styles
 
@@ -120,7 +119,7 @@ curl -X POST http://localhost:8001/send-direct \
 curl -X POST http://localhost:8001/message-preview \
   -H "Content-Type: application/json" \
   -d '{
-    "role_key": "ai_ml_engineer",
+    "role_key": "ai_ml_data_science",
     "hr_name": "John",
     "company_name": "Google",
     "experience_years": 4,
@@ -131,8 +130,8 @@ curl -X POST http://localhost:8001/message-preview \
 **Response:**
 ```json
 {
-  "subject": "Application for AI/ML Engineer Position",
-  "body": "Hello Team,\n\nI came across your AI/ML Engineer opening..."
+  "subject": "Application for AI/ML & Data Science Engineer Position",
+  "body": "Hello Team,\n\nI came across your AI/ML & Data Science Engineer opening..."
 }
 ```
 
@@ -140,7 +139,7 @@ curl -X POST http://localhost:8001/message-preview \
 
 ### 3. Email Validation (Enhanced)
 
-**`POST /validate-email`** - Full email verification with 12 checks and confidence score
+**`POST /validate-email`** - Full email verification with 14 checks and confidence score
 
 ```bash
 curl -X POST http://localhost:8001/validate-email \
@@ -175,9 +174,11 @@ curl -X POST http://localhost:8001/validate-email \
     {"name": "syntax", "ok": true, "detail": "ok"},
     {"name": "typo_check", "ok": true, "detail": "ok"},
     {"name": "disposable", "ok": true, "detail": "ok"},
+    {"name": "reserved_domain", "ok": true, "detail": "ok"},
     {"name": "role_address", "ok": true, "detail": "ok"},
     {"name": "mx_records", "ok": true, "detail": "ok"},
     {"name": "dns_health", "ok": true, "detail": "ok"},
+    {"name": "private_ip", "ok": true, "detail": "ok"},
     {"name": "spf", "ok": true, "detail": "SPF record found (strict policy)"},
     {"name": "dmarc", "ok": true, "detail": "DMARC policy: reject (strong protection)"},
     {"name": "dnsbl", "ok": true, "detail": "not on any DNS blacklist"},
@@ -191,16 +192,20 @@ curl -X POST http://localhost:8001/validate-email \
 **Checks performed (in order):**
 1. **syntax** — RFC-compliant email format validation
 2. **typo_check** — Detects 50+ common domain typos (gmial→gmail, etc.) with auto-suggestion
-3. **disposable** — Blocks 50+ known disposable/temporary email providers
-4. **role_address** — Flags system addresses (noreply, postmaster, bounce, etc.)
-5. **mx_records** — DNS MX record lookup (can the domain receive email?)
-6. **dns_health** — A/AAAA record verification
-7. **spf** — SPF record check (email authentication policy)
-8. **dmarc** — DMARC policy check (email protection level)
-9. **dnsbl** — DNS Blacklist check (Spamhaus, SpamCop, Barracuda)
-10. **domain_age** — SOA-based domain age estimation (flags very new domains)
-11. **catchall** — Detects catch-all domains that accept any address
-12. **smtp_verify** — RCPT TO mailbox existence verification
+3. **disposable** — Blocks 65+ known disposable/temporary email providers
+4. **reserved_domain** — Blocks RFC 2606 reserved domains (example.com, test.com, localhost) and reserved TLDs (.local, .invalid, .test)
+5. **role_address** — Flags system addresses (noreply, postmaster, bounce, etc.)
+6. **mx_records** — DNS MX record lookup with RFC 7505 null MX detection
+7. **dns_health** — A/AAAA record verification
+8. **private_ip** — Blocks loopback, private, and reserved IP addresses (127.x, 10.x, 192.168.x)
+9. **spf** — SPF record check with multi-string TXT record parsing
+10. **dmarc** — DMARC policy check (none/quarantine/reject)
+11. **dnsbl** — DNS Blacklist check on MX host IPs (Spamhaus, SpamCop, Barracuda) — warning only
+12. **domain_age** — SOA-based domain age estimation — informational only, never blocks
+13. **catchall** — Detects catch-all domains that accept any address
+14. **smtp_verify** — RCPT TO mailbox verification with smart MAIL FROM (uses recipient domain, not gmail.com)
+
+**Score weights:** syntax (15), typo_check (10), disposable (10), reserved_domain (10), role_address (5), mx_records (15), dns_health (5), private_ip (5), spf (5), dmarc (5), dnsbl (5), domain_age (5), catchall (0), smtp_verify (5)
 
 **Score ranges:** 90-100 = excellent, 75-89 = good, 50-74 = fair, 30-49 = poor, 0-29 = very poor
 
@@ -218,7 +223,7 @@ curl -X POST http://localhost:8001/records \
     "cc_emails": "cc1@company.com",
     "hr_name": "John",
     "company_name": "Google",
-    "role_key": "ai_ml_engineer",
+    "role_key": "ai_ml_data_science",
     "experience_years": 4
   }'
 ```
@@ -337,7 +342,7 @@ curl "http://localhost:8001/roles?all=true"
 #### Get Role Detail
 **`GET /roles/{key}`**
 ```bash
-curl http://localhost:8001/roles/ai_ml_engineer
+curl http://localhost:8001/roles/ai_ml_data_science
 ```
 
 **Response includes:** title, summary, skills (categorized), clients (project experience), achievements, focus areas
@@ -367,13 +372,13 @@ curl -X DELETE http://localhost:8001/roles/flutter_developer
 #### Get Skills
 **`GET /roles/{key}/skills`**
 ```bash
-curl http://localhost:8001/roles/ai_ml_engineer/skills
+curl http://localhost:8001/roles/ai_ml_data_science/skills
 ```
 
 #### Update Skills (Replace All)
 **`PUT /roles/{key}/skills`**
 ```bash
-curl -X PUT http://localhost:8001/roles/ai_ml_engineer/skills \
+curl -X PUT http://localhost:8001/roles/ai_ml_data_science/skills \
   -H "Content-Type: application/json" \
   -d '[
     {"category": "Languages", "skills": ["Python", "SQL", "JavaScript"]},
@@ -385,7 +390,7 @@ curl -X PUT http://localhost:8001/roles/ai_ml_engineer/skills \
 #### Update Experience (Replace All)
 **`PUT /roles/{key}/experience`**
 ```bash
-curl -X PUT http://localhost:8001/roles/ai_ml_engineer/experience \
+curl -X PUT http://localhost:8001/roles/ai_ml_data_science/experience \
   -H "Content-Type: application/json" \
   -d '[
     {
@@ -404,7 +409,7 @@ curl -X PUT http://localhost:8001/roles/ai_ml_engineer/experience \
 #### Update Achievements
 **`PUT /roles/{key}/achievements`**
 ```bash
-curl -X PUT http://localhost:8001/roles/ai_ml_engineer/achievements \
+curl -X PUT http://localhost:8001/roles/ai_ml_data_science/achievements \
   -H "Content-Type: application/json" \
   -d '["Reduced API latency by 40%", "Built CI/CD pipeline"]'
 ```
@@ -412,7 +417,7 @@ curl -X PUT http://localhost:8001/roles/ai_ml_engineer/achievements \
 #### Update Focus Areas
 **`PUT /roles/{key}/focus`**
 ```bash
-curl -X PUT http://localhost:8001/roles/ai_ml_engineer/focus \
+curl -X PUT http://localhost:8001/roles/ai_ml_data_science/focus \
   -H "Content-Type: application/json" \
   -d '["Machine Learning", "REST API Development", "Cloud Architecture"]'
 ```
@@ -424,13 +429,13 @@ curl -X PUT http://localhost:8001/roles/ai_ml_engineer/focus \
 #### Download PDF
 **`GET /resume/{key}/pdf?experience_years=4`**
 ```bash
-curl -o resume.pdf "http://localhost:8001/resume/ai_ml_engineer/pdf?experience_years=4"
+curl -o resume.pdf "http://localhost:8001/resume/ai_ml_data_science/pdf?experience_years=4"
 ```
 
 #### Download LaTeX Source
 **`GET /resume/{key}/latex?experience_years=4`**
 ```bash
-curl -o resume.tex "http://localhost:8001/resume/ai_ml_engineer/latex?experience_years=4"
+curl -o resume.tex "http://localhost:8001/resume/ai_ml_data_science/latex?experience_years=4"
 ```
 
 #### Compile Custom LaTeX to PDF
@@ -512,7 +517,7 @@ curl -X POST http://localhost:8001/send-direct \
   -F "to_email=your-test@gmail.com" \
   -F "hr_name=Test" \
   -F "company_name=TestCo" \
-  -F "role_key=ai_ml_engineer" \
+  -F "role_key=ai_ml_data_science" \
   -F "experience_years=5" \
   -F "template_style=key_highlights"
 ```
@@ -520,7 +525,7 @@ Verify: Email received with auto-generated AI/ML resume attached.
 
 ### 3. Test All Roles Have Skills
 ```bash
-for role in python_developer ai_ml_engineer data_engineer data_scientist \
+for role in python_developer ai_ml_data_science data_engineer \
   cloud_devops_engineer software_engineer software_tester_qa \
   frontend_developer backend_engineer full_stack_developer \
   react_native_developer seo_digital_marketing; do

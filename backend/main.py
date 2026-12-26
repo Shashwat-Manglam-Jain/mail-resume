@@ -133,10 +133,11 @@ for _url in _frontend_urls.split(","):
     if _url:
         _origins.append(_url)
 
+_use_wildcard = IS_VERCEL and len(_origins) == 1
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"] if IS_VERCEL and len(_origins) == 1 else _origins,
-    allow_credentials=not IS_VERCEL or len(_origins) > 1,
+    allow_origins=["*"] if _use_wildcard else _origins,
+    allow_credentials=not _use_wildcard,
     allow_methods=["*"],
     allow_headers=["*"],
 )

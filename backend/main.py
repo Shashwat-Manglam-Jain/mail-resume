@@ -65,6 +65,7 @@ from neon_models import (
     RoleExperience, RoleAchievement, RoleFocusArea,
 )
 from email_checker import validate_email_full
+from ai_resume import generate_resume_from_jd, get_ai_provider
 from resume_templates import (
     get_template,
     list_templates,
@@ -189,6 +190,11 @@ class CompileLatexRequest(BaseModel):
 
 class UpdateCCRequest(BaseModel):
     cc_emails: str = ""
+
+
+class JDResumeRequest(BaseModel):
+    job_description: str
+    experience_years: int = 4
 
 
 # ── Cache (file-backed for instant loads across restarts) ────────────────
@@ -1043,6 +1049,103 @@ def validate_email_endpoint(req: ValidateEmailRequest):
     from_email = os.getenv("SMTP_FROM", os.getenv("SMTP_USER", ""))
     result = validate_email_full(req.email, from_email, skip_smtp=req.skip_smtp)
     return result
+
+
+@app.post("/generate-jd-resume")
+def generate_jd_resume(req: JDResumeRequest,
+                       neon_db: Session = Depends(_get_neon_db)):
+    """Analyze a job description and generate an ATS-tailored resume."""
+    if not get_ai_provider():
+        raise HTTPException(
+            status_code=500,
+            detail="No Groq API key configured. Add GROQ_API_KEY_1 to .env",
+        )
+
+    if not req.job_description.strip():
+        raise HTTPException(status_code=400, detail="Job description is required")
+
+    profile = _get_profile()
+
+    all_roles = []
+    for key in ACTIVE_ROLE_KEYS:
+        t = get_template(key, db=neon_db)
+        if t:
+            all_roles.append(t)
+
+    best_role = all_roles[0] if all_roles else {}
+    jd_lower = req.job_description.lower()
+    best_score = 0
+    for t in all_roles:
+        score = 0
+        for skill_cat in t.get("skills", {}).values():
+            for skill in skill_cat:
+                if skill.lower() in jd_lower:
+                    score += 1
+        if score > best_score:
+            best_score = score
+            best_role = t
+
+    role_data = {
+        "title": best_role.get("title", ""),
+        "summary": best_role.get("summary", ""),
+        "skills": [
+            {"category": cat, "skills": skills}
+            for cat, skills in best_role.get("skills", {}).items()
+        ],
+        "clients": best_role.get("clients", []),
+        "achievements": best_role.get("achievements", []),
+        "projects": [],
+    }
+
+    from resume_templates import ROLE_PROJECTS
+    role_key = best_role.get("key", "")
+    if role_key in ROLE_PROJECTS:
+        role_data["projects"] = ROLE_PROJECTS[role_key]
+
+    result = generate_resume_from_jd(
+        jd=req.job_description,
+        profile=profile,
+        role_data=role_data,
+    )
+
+    result["base_role"] = role_key
+    result["base_title"] = best_role.get("title", "")
+    result["profile"] = {
+        "name": profile.get("name", ""),
+        "email": profile.get("email", ""),
+        "phone": profile.get("phone", ""),
+        "location": profile.get("location", ""),
+        "linkedin": profile.get("linkedin", ""),
+        "github": profile.get("github", ""),
+        "education": profile.get("education", ""),
+        "graduation_year": profile.get("graduation_year", ""),
+    }
+
+    return result
+
+
+@app.post("/generate-jd-resume/pdf")
+def generate_jd_resume_pdf(req: JDResumeRequest,
+                           neon_db: Session = Depends(_get_neon_db)):
+    """Generate a tailored resume from JD and return as PDF."""
+    result = generate_jd_resume(req, neon_db)
+    profile = _get_profile()
+
+    from resume_templates import generate_pdf_resume_from_data
+    pdf_bytes = generate_pdf_resume_from_data(result, profile)
+
+    return StreamingResponse(
+        BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={"Content-Disposition": "attachment; filename=tailored_resume.pdf"},
+    )
+
+
+@app.get("/ai-status")
+def ai_status():
+    """Check if AI API key is configured."""
+    provider = get_ai_provider()
+    return {"configured": provider is not None, "provider": provider}
 
 
 @app.get("/resume/{role_key}/pdf")

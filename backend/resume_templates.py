@@ -448,19 +448,20 @@ def get_template(key: str, db):
 # ============================================================================
 
 def _sanitize(text: str) -> str:
-    """Replace non-Latin-1 characters so built-in PDF fonts can render them."""
-    return (
-        text
-        .replace("—", "--")   # em dash
-        .replace("–", "-")    # en dash
-        .replace("‘", "'")    # left single quote
-        .replace("’", "'")    # right single quote
-        .replace("“", '"')    # left double quote
-        .replace("”", '"')    # right double quote
-        .replace("…", "...")   # ellipsis
-        .replace("•", "-")    # bullet
-    )
-
+    replacements = {
+        "‑": "-",
+        "—": "--",
+        "–": "-",
+        "‘": "'",
+        "’": "'",
+        "“": '"',
+        "”": '"',
+        "…": "...",
+        "•": "-",
+    }
+    for old, new in replacements.items():
+        text = text.replace(old, new)
+    return text.encode("latin-1", errors="replace").decode("latin-1")
 
 class _ResumePDF(FPDF):
     """Custom FPDF subclass for clean, ATS-optimized resume layout."""
@@ -674,6 +675,115 @@ def generate_pdf_resume(role_key: str, profile: dict, db, experience_years: int 
         pdf.ln(0.5)
 
     # ── Education (at the end) ────────────────────────────────────────
+    pdf.section_header("Education")
+    pdf.set_font("Helvetica", "B", 9)
+    pdf.set_text_color(30, 30, 30)
+    pdf.cell(w=0, h=5, text=education)
+    pdf.set_font("Helvetica", "", 8.5)
+    pdf.set_text_color(100, 100, 100)
+    pdf.cell(w=0, h=5, text=grad_year,
+             align="R", new_x="LMARGIN", new_y="NEXT")
+
+    return bytes(pdf.output())
+
+
+def generate_pdf_resume_from_data(ai_result: dict, profile: dict) -> bytes:
+    """Generate PDF from AI-tailored resume data."""
+    name = (profile.get("name") or "YOUR NAME").upper()
+    title = ai_result.get("matched_title", "Software Developer")
+    email = profile.get("email") or "email@example.com"
+    phone = profile.get("phone") or "+91 00000 00000"
+    location = profile.get("location") or "City, India"
+    education = profile.get("education") or "B.Tech / B.Sc, Your College"
+    grad_year = profile.get("graduation_year") or "2026"
+
+    pdf = _ResumePDF()
+    pdf.add_page()
+
+    pdf.set_font("Helvetica", "B", 20)
+    pdf.set_text_color(20, 20, 20)
+    pdf.cell(w=0, h=9, text=name, align="C", new_x="LMARGIN", new_y="NEXT")
+
+    pdf.set_font("Helvetica", "", 11)
+    pdf.set_text_color(50, 50, 50)
+    pdf.cell(w=0, h=5, text=title, align="C", new_x="LMARGIN", new_y="NEXT")
+
+    contact_parts = [p for p in [location, phone, email] if p]
+    pdf.set_font("Helvetica", "", 8.5)
+    pdf.set_text_color(80, 80, 80)
+    pdf.cell(w=0, h=4.5, text="  |  ".join(contact_parts),
+             align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(2)
+
+    summary = ai_result.get("summary", "")
+    if summary:
+        pdf.section_header("Professional Summary")
+        pdf.set_font("Helvetica", "", 8.5)
+        pdf.set_text_color(50, 50, 50)
+        pdf.multi_cell(w=0, h=4, text=summary)
+        pdf.ln(1.5)
+
+    skills = ai_result.get("skills", [])
+    if skills:
+        pdf.section_header("Technical Skills")
+        for cat_obj in skills:
+            cat = cat_obj.get("category", "")
+            items = cat_obj.get("skills", [])
+            if not cat or not items:
+                continue
+            pdf.set_font("Helvetica", "B", 8.5)
+            pdf.set_text_color(40, 40, 40)
+            pdf.cell(w=38, h=4.5, text=f"{cat}:")
+            pdf.set_font("Helvetica", "", 8.5)
+            pdf.set_text_color(60, 60, 60)
+            pdf.multi_cell(w=0, h=4.5, text=", ".join(items))
+            pdf.ln(0.2)
+        pdf.ln(1)
+
+    experience = ai_result.get("experience", [])
+    if experience:
+        pdf.section_header("Professional Experience")
+        for exp in experience:
+            pdf.set_font("Helvetica", "B", 9)
+            pdf.set_text_color(30, 30, 30)
+            company = exp.get("company", "")
+            loc = exp.get("location", "")
+            pdf.cell(w=0, h=5, text=company)
+            if loc:
+                pdf.set_font("Helvetica", "I", 8)
+                pdf.set_text_color(100, 100, 100)
+                pdf.cell(w=0, h=5, text=loc,
+                         align="R", new_x="LMARGIN", new_y="NEXT")
+            else:
+                pdf.ln(5)
+            for b in exp.get("bullets", []):
+                pdf.bullet(b)
+            pdf.ln(0.5)
+        pdf.ln(0.5)
+
+    projects = ai_result.get("projects", [])
+    if projects:
+        pdf.section_header("Projects")
+        for p in projects:
+            pdf.set_font("Helvetica", "B", 9)
+            pdf.set_text_color(30, 30, 30)
+            pdf.cell(w=0, h=5, text=p.get("name", ""))
+            pdf.set_font("Helvetica", "I", 8)
+            pdf.set_text_color(100, 100, 100)
+            pdf.cell(w=0, h=5, text=p.get("tech", ""),
+                     align="R", new_x="LMARGIN", new_y="NEXT")
+            for b in p.get("bullets", []):
+                pdf.bullet(b)
+            pdf.ln(0.5)
+        pdf.ln(0.5)
+
+    achievements = ai_result.get("achievements", [])
+    if achievements:
+        pdf.section_header("Key Achievements")
+        for a in achievements:
+            pdf.bullet(a)
+        pdf.ln(1)
+
     pdf.section_header("Education")
     pdf.set_font("Helvetica", "B", 9)
     pdf.set_text_color(30, 30, 30)

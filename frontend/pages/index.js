@@ -7,7 +7,7 @@ const EMPTY_FORM = {
   cc_emails: "",
   hr_name: "",
   company_name: "",
-  role_key: "ai_ml_engineer",
+  role_key: "ai_ml_data_science",
   role_title: "",
   experience_years: 4,
   template_style: "highlights",
@@ -59,6 +59,13 @@ export default function Home() {
   const [settingsForm, setSettingsForm] = useState({});
   const [savingSettings, setSavingSettings] = useState(false);
   const [defaultsChanged, setDefaultsChanged] = useState(false);
+
+  const [jdText, setJdText] = useState("");
+  const [jdExpYears, setJdExpYears] = useState(4);
+  const [jdGenerating, setJdGenerating] = useState(false);
+  const [jdResult, setJdResult] = useState(null);
+  const [jdError, setJdError] = useState(null);
+  const [aiConfigured, setAiConfigured] = useState(null);
 
   const hasDbRoles = roles.length > 0;
 
@@ -422,6 +429,7 @@ export default function Home() {
         <button className={`tab${tab === "send" ? " active" : ""}`} onClick={() => setTab("send")}>Send Email</button>
         <button className={`tab${tab === "resume" ? " active" : ""}`} onClick={() => setTab("resume")}>Resume Builder</button>
         <button className={`tab${tab === "settings" ? " active" : ""}`} onClick={() => { setTab("settings"); setSettingsForm({ ...profile }); }}>Settings</button>
+        <button className={`tab${tab === "jd" ? " active" : ""}`} onClick={() => { setTab("jd"); if (aiConfigured === null) fetch(`${API}/ai-status`).then(r => r.json()).then(d => setAiConfigured(d)).catch(() => setAiConfigured({ configured: false })); }}>JD Resume</button>
       </div>
 
       {/* ══════════ SEND EMAIL ══════════ */}
@@ -812,6 +820,171 @@ export default function Home() {
               {savingSettings ? <><span className="spinner" />Saving...</> : "Save All Settings"}
             </button>
           </div>
+        </div>
+      )}
+
+      {/* ══════════ JD RESUME ══════════ */}
+      {tab === "jd" && (
+        <div className="card jd-resume-card">
+          <h2>AI Resume from Job Description</h2>
+          <p className="subtitle">Paste a job description and generate an ATS-tailored resume instantly.</p>
+
+          {aiConfigured && !aiConfigured.configured && (
+            <div className="flash flash-error" style={{ marginBottom: 16 }}>
+              No AI API key configured. Set <code>ANTHROPIC_API_KEY</code> or <code>OPENAI_API_KEY</code> in your backend <code>.env</code> file.
+            </div>
+          )}
+
+          <div className="jd-input-section">
+            <label className="jd-label">
+              Job Description
+              <textarea
+                className="jd-textarea"
+                value={jdText}
+                onChange={e => setJdText(e.target.value)}
+                placeholder="Paste the full job description here..."
+                rows={12}
+              />
+            </label>
+            <div className="jd-controls">
+              <label className="jd-exp-label">
+                Experience (years)
+                <input type="number" min={0} max={30} value={jdExpYears} onChange={e => setJdExpYears(parseInt(e.target.value, 10) || 0)} className="jd-exp-input" />
+              </label>
+              <button
+                className="btn-primary jd-generate-btn"
+                disabled={jdGenerating || !jdText.trim() || (aiConfigured && !aiConfigured.configured)}
+                onClick={async () => {
+                  setJdGenerating(true);
+                  setJdError(null);
+                  setJdResult(null);
+                  try {
+                    const res = await fetch(`${API}/generate-jd-resume`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ job_description: jdText, experience_years: jdExpYears }),
+                    });
+                    if (!res.ok) {
+                      const err = await res.json().catch(() => ({}));
+                      throw new Error(err.detail || `Error ${res.status}`);
+                    }
+                    const data = await res.json();
+                    setJdResult(data);
+                  } catch (e) {
+                    setJdError(e.message);
+                  } finally {
+                    setJdGenerating(false);
+                  }
+                }}
+              >
+                {jdGenerating ? <><span className="spinner" />Generating...</> : "Generate Resume"}
+              </button>
+            </div>
+          </div>
+
+          {jdError && <div className="flash flash-error">{jdError}</div>}
+
+          {jdResult && (
+            <div className="jd-result">
+              <div className="jd-result-header">
+                <div>
+                  <h3>{jdResult.matched_title || "Generated Resume"}</h3>
+                  {jdResult.match_score != null && (
+                    <span className={`jd-score ${jdResult.match_score >= 80 ? "high" : jdResult.match_score >= 60 ? "mid" : "low"}`}>
+                      {jdResult.match_score}% Match
+                    </span>
+                  )}
+                </div>
+                <button
+                  className="btn-primary"
+                  onClick={async () => {
+                    try {
+                      const res = await fetch(`${API}/generate-jd-resume/pdf`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ job_description: jdText, experience_years: jdExpYears }),
+                      });
+                      if (!res.ok) throw new Error("PDF generation failed");
+                      const blob = await res.blob();
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement("a");
+                      a.href = url;
+                      a.download = `resume_${(jdResult.matched_title || "tailored").replace(/\s+/g, "_")}.pdf`;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    } catch (e) {
+                      showFlash(e.message, true);
+                    }
+                  }}
+                >
+                  Download PDF
+                </button>
+              </div>
+
+              {jdResult.keywords_matched && jdResult.keywords_matched.length > 0 && (
+                <div className="jd-keywords">
+                  <h4>Keywords Matched</h4>
+                  <div className="jd-tags">
+                    {jdResult.keywords_matched.map((kw, i) => <span key={i} className="jd-tag matched">{kw}</span>)}
+                  </div>
+                </div>
+              )}
+              {jdResult.keywords_missing && jdResult.keywords_missing.length > 0 && (
+                <div className="jd-keywords">
+                  <h4>Keywords Missing</h4>
+                  <div className="jd-tags">
+                    {jdResult.keywords_missing.map((kw, i) => <span key={i} className="jd-tag missing">{kw}</span>)}
+                  </div>
+                </div>
+              )}
+
+              {jdResult.summary && (
+                <div className="jd-section">
+                  <h4>Professional Summary</h4>
+                  <p>{jdResult.summary}</p>
+                </div>
+              )}
+
+              {jdResult.skills && jdResult.skills.length > 0 && (
+                <div className="jd-section">
+                  <h4>Technical Skills</h4>
+                  <div className="jd-tags">{jdResult.skills.map((s, i) => <span key={i} className="jd-tag skill">{s}</span>)}</div>
+                </div>
+              )}
+
+              {jdResult.experience && jdResult.experience.length > 0 && (
+                <div className="jd-section">
+                  <h4>Experience</h4>
+                  {jdResult.experience.map((exp, i) => (
+                    <div key={i} className="jd-exp-item">
+                      <strong>{exp.title || exp.role}</strong>{exp.company ? ` at ${exp.company}` : ""}
+                      {exp.bullets && <ul>{exp.bullets.map((b, j) => <li key={j}>{b}</li>)}</ul>}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {jdResult.projects && jdResult.projects.length > 0 && (
+                <div className="jd-section">
+                  <h4>Projects</h4>
+                  {jdResult.projects.map((proj, i) => (
+                    <div key={i} className="jd-exp-item">
+                      <strong>{proj.name || proj.title}</strong>
+                      {proj.description && <p>{proj.description}</p>}
+                      {proj.bullets && <ul>{proj.bullets.map((b, j) => <li key={j}>{b}</li>)}</ul>}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {jdResult.achievements && jdResult.achievements.length > 0 && (
+                <div className="jd-section">
+                  <h4>Key Achievements</h4>
+                  <ul>{jdResult.achievements.map((a, i) => <li key={i}>{a}</li>)}</ul>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
     </main>

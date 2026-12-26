@@ -528,7 +528,8 @@ def generate_pdf_resume(role_key: str, profile: dict, db, experience_years: int 
     phone = profile.get("phone") or "+91 00000 00000"
     location = profile.get("location") or "City, India"
     education = profile.get("education") or "B.Tech / B.Sc, Your College"
-    grad_year = profile.get("graduation_year") or "2026"
+    from datetime import date
+    grad_year = str(date.today().year - exp_years)
 
     c1_name = profile.get("company_1_name") or "CubexO Software Solutions"
 
@@ -639,6 +640,14 @@ def generate_pdf_resume(role_key: str, profile: dict, db, experience_years: int 
             pdf.ln(0.5)
         pdf.ln(0.5)
 
+    # ── Key Achievements ─────────────────────────────────────────────
+    achievements = template.get("achievements", [])
+    if achievements:
+        pdf.section_header("Key Achievements")
+        for a in achievements:
+            pdf.bullet(a)
+        pdf.ln(1)
+
     return bytes(pdf.output())
 
 
@@ -650,7 +659,11 @@ def generate_pdf_resume_from_data(ai_result: dict, profile: dict) -> bytes:
     phone = profile.get("phone") or "+91 00000 00000"
     location = profile.get("location") or "City, India"
     education = profile.get("education") or "B.Tech / B.Sc, Your College"
-    grad_year = profile.get("graduation_year") or "2026"
+    from datetime import date
+    exp_years = ai_result.get("experience_years", 4)
+    if isinstance(exp_years, str):
+        exp_years = int("".join(c for c in exp_years if c.isdigit()) or "4")
+    grad_year = str(date.today().year - exp_years)
 
     pdf = _ResumePDF()
     pdf.add_page()

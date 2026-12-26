@@ -22,32 +22,32 @@ from fpdf import FPDF
 ROLE_PROJECTS = {
     "python_developer": [
         {
-            "name": "Microservices-Based Resume Automation Platform",
-            "tech": "Python 3.12, FastAPI, AsyncIO, PostgreSQL, Redis, Celery, Docker, REST API",
+            "name": "Microservices Resume Automation Platform",
+            "tech": "Python 3.12, FastAPI, AsyncIO, Pydantic v2, PostgreSQL, Redis, Celery, Docker, REST API",
             "bullets": [
-                "Architected event-driven microservices platform with FastAPI handling 5K+ daily API requests, Celery task queues for async PDF generation, and Redis caching reducing response latency by 40%.",
-                "Implemented SQLAlchemy ORM with Alembic migrations, Pydantic data validation, JWT authentication, and OpenAPI documentation serving 15+ REST API endpoints with 99.9% uptime.",
+                "Architected event-driven microservices platform with FastAPI and AsyncIO handling 5K+ daily API requests, Celery task queues for async PDF generation, and Redis caching reducing response latency by 40%.",
+                "Implemented SQLAlchemy 2.0 ORM with Alembic migrations, Pydantic v2 data validation, JWT authentication, and OpenAPI documentation serving 15+ REST API endpoints with 99.9% uptime.",
             ],
         },
         {
-            "name": "Real-Time E-Commerce ETL Pipeline",
-            "tech": "PySpark, Snowflake, Apache Airflow, Kafka, AWS S3, Pandas, dbt",
+            "name": "LLM-Integrated Data Processing Pipeline",
+            "tech": "Python 3.12, FastAPI, LangChain, OpenAI API, Kafka, Redis, Docker, AWS Lambda",
             "bullets": [
-                "Designed ETL/ELT pipeline processing 500K+ daily records from 8+ data sources using PySpark transformations, Airflow DAG orchestration, and dbt models loading into Snowflake data warehouse.",
-                "Built Grafana monitoring dashboards tracking pipeline health, data freshness SLAs, and processing lag; automated Slack alerting reduced data incident response time by 65%.",
+                "Built AI-powered data processing pipeline integrating LLM APIs (OpenAI, Groq) with RAG retrieval for intelligent document parsing, processing 500K+ records daily with 95% extraction accuracy.",
+                "Deployed serverless functions on AWS Lambda with Kafka event streaming, Redis caching, and OpenTelemetry distributed tracing; reduced processing costs by 35% while improving throughput by 60%.",
             ],
         },
         {
             "name": "Infrastructure as Code Automation Toolkit",
-            "tech": "Terraform, Ansible, Docker, Kubernetes, AWS (ECS, EC2, RDS, S3), GitHub Actions",
+            "tech": "Terraform, Docker, Kubernetes, AWS (ECS, EC2, RDS, S3), GitHub Actions, Prometheus",
             "bullets": [
-                "Automated provisioning of multi-environment AWS infrastructure (VPC, ECS, RDS, S3) using Terraform modules and Ansible playbooks with CI/CD integration via GitHub Actions.",
-                "Reduced deployment time from 2 days to 30 minutes; implemented blue-green deployments on ECS with automated rollback, cutting production incidents by 45%.",
+                "Automated provisioning of multi-environment AWS infrastructure (VPC, ECS, RDS, S3) using Terraform modules with CI/CD integration via GitHub Actions and policy-as-code compliance validation.",
+                "Reduced deployment time from 2 days to 30 minutes; implemented blue-green deployments on ECS with Prometheus health monitoring and automated rollback, cutting production incidents by 45%.",
             ],
         },
         {
-            "name": "Distributed Task Queue with Real-Time Monitoring",
-            "tech": "FastAPI, Celery, Redis, PostgreSQL, WebSocket, Prometheus, OpenTelemetry",
+            "name": "Distributed Task Queue with Observability Stack",
+            "tech": "FastAPI, Celery, Redis, PostgreSQL, WebSocket, Prometheus, OpenTelemetry, Grafana",
             "bullets": [
                 "Built horizontally scalable distributed task queue handling 10K+ tasks/hour with priority scheduling, dead-letter queues, retry logic, and real-time WebSocket progress tracking.",
                 "Integrated OpenTelemetry distributed tracing and Prometheus metrics; Grafana dashboards enabled proactive bottleneck detection, improving system throughput by 35%.",
@@ -56,172 +56,120 @@ ROLE_PROJECTS = {
     ],
     "software_engineer": [
         {
-            "name": "Microservices Resume Builder & Email Platform",
-            "tech": "Python, FastAPI, React, TypeScript, PostgreSQL, Docker, Kubernetes, REST API",
+            "name": "Cloud-Native Resume Builder & Email Platform",
+            "tech": "Python, FastAPI, React, TypeScript, PostgreSQL, Docker, Kubernetes, REST API, CI/CD",
             "bullets": [
-                "Designed and deployed microservices architecture with FastAPI backend, React/TypeScript frontend, and PostgreSQL; containerized with Docker and orchestrated on Kubernetes with zero-downtime deployments.",
+                "Designed and deployed cloud-native microservices architecture with FastAPI backend, React/TypeScript frontend, and PostgreSQL; containerized with Docker and orchestrated on Kubernetes with zero-downtime deployments.",
                 "Implemented system design patterns including circuit breaker, rate limiting, and event-driven messaging; achieved 99.9% API uptime serving 5K+ daily requests with sub-200ms p95 latency.",
             ],
         },
         {
-            "name": "Scalable REST API Framework with CLI Scaffolding",
-            "tech": "Python, FastAPI, Click, Docker, PostgreSQL, MongoDB, OpenAPI, gRPC",
+            "name": "Scalable REST API Framework with gRPC Services",
+            "tech": "Python, FastAPI, gRPC, Docker, PostgreSQL, MongoDB, OpenAPI, GitHub Actions",
             "bullets": [
                 "Built CLI tool generating production-ready microservice scaffolds with CRUD endpoints, database migrations (PostgreSQL/MongoDB), gRPC service definitions, and OpenAPI documentation.",
-                "Adopted by 3 engineering teams; reduced new service bootstrap time from 3 days to 2 hours with standardized code review, TDD test suites, and CI/CD pipeline templates.",
+                "Adopted by 3 engineering teams; reduced new service bootstrap time from 3 days to 2 hours with standardized code review, TDD test suites, and CI/CD pipeline templates via GitHub Actions.",
             ],
         },
         {
             "name": "Zero-Downtime CI/CD Deployment Pipeline",
-            "tech": "GitHub Actions, Docker, AWS ECS/EKS, Terraform, Prometheus, Grafana",
+            "tech": "GitHub Actions, Docker, AWS ECS/EKS, Terraform, Prometheus, Grafana, OpenTelemetry",
             "bullets": [
                 "Architected end-to-end CI/CD pipeline with automated unit/integration testing, container security scanning, and blue-green deployments to AWS ECS with health-check-based auto-rollback.",
-                "Reduced release cycle from 2 days to 30 minutes; integrated Prometheus metrics and Grafana dashboards for deployment monitoring, achieving zero failed deployments over 6 months.",
+                "Reduced release cycle from 2 days to 30 minutes; integrated Prometheus metrics, OpenTelemetry tracing, and Grafana dashboards for deployment monitoring, achieving zero failed deployments over 6 months.",
             ],
         },
     ],
     "ai_ml_data_science": [
         {
-            "name": "Enterprise RAG Document Q&A System",
-            "tech": "LangChain, LlamaIndex, FAISS, Pinecone, FastAPI, OpenAI, Python, Docker",
+            "name": "Enterprise RAG Document Q&A with AI Agents",
+            "tech": "LangChain, LlamaIndex, Pinecone, pgvector, FastAPI, OpenAI, Python, Docker",
             "bullets": [
-                "Built retrieval-augmented generation (RAG) pipeline indexing 10K+ documents with semantic chunking, vector embeddings (OpenAI/Hugging Face), and hybrid search combining dense retrieval with BM25 reranking.",
+                "Built retrieval-augmented generation (RAG) pipeline with multi-agent orchestration indexing 10K+ documents using semantic chunking, vector embeddings, and hybrid search combining dense retrieval with BM25 reranking.",
                 "Deployed production RAG API on FastAPI with Pinecone vector database, pgvector fallback, prompt engineering guardrails, and LLM evaluation metrics; achieved 92% answer accuracy with source citations.",
             ],
         },
         {
-            "name": "ML-Powered Customer Churn Prediction Platform",
-            "tech": "XGBoost, Scikit-learn, FastAPI, MLflow, Pandas, Feature Store, A/B Testing",
+            "name": "ML-Powered Churn Prediction with MLOps Pipeline",
+            "tech": "XGBoost, Scikit-learn, FastAPI, MLflow, Kubeflow, Feature Store, A/B Testing, Python",
             "bullets": [
                 "Developed end-to-end ML pipeline with feature engineering (50+ features), model training (XGBoost, LightGBM), hyperparameter tuning, and real-time scoring API serving predictions for 50K+ users.",
-                "Implemented MLflow experiment tracking, feature store integration, A/B testing framework for model comparison, and cross-validation; reduced customer churn by 18% within first quarter.",
+                "Implemented MLflow experiment tracking, Kubeflow pipeline orchestration, feature store integration, and A/B testing framework for model comparison; reduced customer churn by 18% within first quarter.",
             ],
         },
         {
-            "name": "NLP Sentiment Analysis Inference Service",
-            "tech": "PyTorch, Hugging Face Transformers, FastAPI, Docker, Redis, vLLM, Kubernetes",
+            "name": "LLM Fine-Tuning & Inference Service",
+            "tech": "PyTorch, Hugging Face Transformers, LoRA/PEFT, vLLM, FastAPI, Docker, Kubernetes",
             "bullets": [
-                "Fine-tuned transformer model (LoRA/PEFT) on domain-specific data achieving 94% accuracy; deployed with vLLM serving and Redis caching, handling 5K+ requests/minute with batch inference.",
+                "Fine-tuned transformer models using LoRA/PEFT on domain-specific data achieving 94% accuracy; deployed with vLLM serving and Redis caching, handling 5K+ requests/minute with batch inference.",
                 "Containerized with Docker, orchestrated on Kubernetes with auto-scaling; implemented model versioning, A/B testing, and Weights & Biases experiment tracking for continuous model improvement.",
             ],
         },
         {
-            "name": "End-to-End MLOps Pipeline Framework",
-            "tech": "MLflow, PyTorch, Airflow, AWS SageMaker, Kubeflow, TorchServe, Prometheus",
+            "name": "Multi-Agent AI System with MLOps Framework",
+            "tech": "LangChain, MLflow, PyTorch, Airflow, AWS SageMaker, TorchServe, Prometheus, Python",
             "bullets": [
-                "Architected production MLOps pipeline with Airflow orchestration, SageMaker training jobs, automated hyperparameter tuning, and TorchServe model serving with Triton Inference Server benchmarking.",
+                "Architected multi-agent AI system with LangChain agent orchestration, tool-use capabilities, and memory management; integrated with MLflow tracking and Airflow pipeline scheduling for production deployment.",
                 "Implemented data drift detection, model performance monitoring with Prometheus metrics, and automated retraining triggers; reduced model deployment time from 2 weeks to 4 hours.",
             ],
         },
     ],
     "data_engineer": [
         {
-            "name": "Real-Time Streaming Data Platform",
-            "tech": "Apache Kafka, PySpark, Delta Lake, Databricks, Airflow, AWS (S3, EMR, Kinesis)",
+            "name": "Real-Time Streaming Data Lakehouse Platform",
+            "tech": "Apache Kafka, PySpark, Delta Lake, Apache Iceberg, Databricks, Airflow, AWS (S3, EMR)",
             "bullets": [
-                "Architected real-time data ingestion pipeline processing 1M+ events/day using Kafka, Spark Streaming, and Delta Lake with exactly-once semantics, schema evolution, and data lakehouse architecture.",
+                "Architected real-time data ingestion pipeline processing 1M+ events/day using Kafka, Spark Streaming, and Delta Lake with exactly-once semantics, schema evolution, and Apache Iceberg table format.",
                 "Built Grafana monitoring dashboards tracking pipeline SLAs, data freshness, and processing lag; implemented automated alerting and self-healing, reducing data incidents by 75%.",
             ],
         },
         {
             "name": "Automated Data Quality & Validation Framework",
-            "tech": "Great Expectations, dbt, Python, PostgreSQL, Snowflake, Slack API",
+            "tech": "Great Expectations, dbt, Python, SQL, PostgreSQL, Snowflake, Slack API, CI/CD",
             "bullets": [
                 "Developed automated data validation framework with Great Expectations for schema enforcement, statistical anomaly detection, and dbt data tests across 50+ data sources in Snowflake.",
                 "Reduced data quality incidents by 80% with CI/CD-integrated validation hooks; automated reconciliation jobs and Slack alerting cut incident response time from hours to minutes.",
             ],
         },
         {
-            "name": "ELT Orchestration & Data Warehouse Platform",
-            "tech": "Airflow, dbt, Snowflake, BigQuery, Docker, Terraform, Apache Iceberg",
+            "name": "ELT Orchestration & Cloud Data Warehouse Platform",
+            "tech": "Airflow, dbt, Snowflake, BigQuery, SQL, Python, Terraform, Apache Iceberg, Docker",
             "bullets": [
-                "Designed modular ELT framework with Airflow DAG orchestration, dbt transformations, incremental loads, and automated data quality checks across Snowflake and BigQuery warehouses.",
-                "Built self-service data pipeline provisioning for 20+ analysts with templated DAGs and configuration-driven transformations; reduced new pipeline setup from 5 days to 2 hours.",
-            ],
-        },
-    ],
-    "data_analyst_bi": [
-        {
-            "name": "Automated KPI Reporting Platform",
-            "tech": "Python, Power BI, PostgreSQL, Airflow, SQL",
-            "bullets": [
-                "Automated reporting system pulling data from 8+ sources, computing business KPIs with SQL aggregations, and publishing interactive Power BI dashboards on a scheduled Airflow pipeline.",
-                "Replaced 70% of manual reporting effort with Python automation and scheduled data refresh; enabled data-driven decision making for 15+ stakeholders across 3 departments.",
-            ],
-        },
-        {
-            "name": "Customer Cohort Analysis & LTV Tool",
-            "tech": "SQL, Python, Tableau, Snowflake, Statistical Analysis",
-            "bullets": [
-                "Built self-service cohort analysis platform with retention curves, LTV estimation, and customer segmentation by acquisition channel using advanced SQL window functions in Snowflake.",
-                "Developed SQL-based multi-touch attribution models tracking revenue per cohort; analysis identified high-value segments driving 40% revenue increase in targeted marketing campaigns.",
-            ],
-        },
-        {
-            "name": "Cross-Channel Revenue Attribution Dashboard",
-            "tech": "GA4, Google Tag Manager, Python, BigQuery, Looker, UTM Tracking",
-            "bullets": [
-                "Designed multi-touch attribution model connecting marketing spend across paid search, social, and email channels to revenue conversions using data-driven attribution in BigQuery.",
-                "Automated daily ETL from GA4, Google Ads, Meta Ads, and CRM into BigQuery; Looker dashboards with UTM tracking enabled real-time cross-channel ROI analysis and budget optimization.",
-            ],
-        },
-    ],
-    "business_analyst": [
-        {
-            "name": "Requirements Management System",
-            "tech": "Django, React, PostgreSQL, Jira API",
-            "bullets": [
-                "Web-based platform for managing BRDs, user stories, and acceptance criteria with full traceability to Jira tickets and test cases using Django REST Framework and React.",
-                "Automated requirements-to-test coverage reporting with Agile sprint integration; reduced development rework by 40% and improved stakeholder visibility across 5 project streams.",
-            ],
-        },
-        {
-            "name": "Process Mapping & Optimization Tool",
-            "tech": "Python, React, D3.js, PostgreSQL",
-            "bullets": [
-                "Built interactive process mapping application with drag-and-drop workflow design, bottleneck identification, and data-driven optimization recommendations using D3.js visualizations.",
-                "Deployed for 15+ process improvement projects across 3 business units; identified average 30% efficiency gains with quantified cost savings reported to executive stakeholders.",
-            ],
-        },
-        {
-            "name": "Stakeholder Communication Dashboard",
-            "tech": "Power BI, Python, Confluence API, Jira API",
-            "bullets": [
-                "Automated project status dashboard pulling sprint velocity from Jira, requirements status from Confluence, and KPIs from PostgreSQL with scheduled Python data pipelines.",
-                "Replaced weekly manual status reports with real-time Power BI visibility for 20+ stakeholders across 5 Agile Scrum project streams; reduced reporting overhead by 8 hours/week.",
+                "Designed modular ELT framework with Airflow DAG orchestration, dbt transformations, incremental loads, and data modeling best practices across Snowflake and BigQuery warehouses.",
+                "Built self-service data pipeline provisioning for 20+ analysts with templated DAGs, dbt packages, and configuration-driven transformations; reduced new pipeline setup from 5 days to 2 hours.",
             ],
         },
     ],
     "full_stack_developer": [
         {
             "name": "Full-Stack Resume Automation Platform",
-            "tech": "FastAPI, React, Next.js, TypeScript, PostgreSQL, Redis, Docker, REST API",
+            "tech": "Next.js 15 App Router, FastAPI, TypeScript, PostgreSQL, Redis, Docker, Tailwind CSS",
             "bullets": [
-                "Architected full-stack application with Next.js SSR frontend, FastAPI REST API backend, PostgreSQL database, and Redis caching; deployed with Docker Compose with automated CI/CD via GitHub Actions.",
-                "Implemented JWT authentication, responsive UI with Tailwind CSS, real-time form validation, and PDF generation engine; handles 5K+ daily requests with 99.9% uptime.",
+                "Architected full-stack application with Next.js 15 App Router (React Server Components) frontend, FastAPI REST API backend, PostgreSQL database, and Redis caching; deployed with Docker Compose and GitHub Actions CI/CD.",
+                "Implemented JWT authentication, responsive UI with Tailwind CSS, TanStack Query data fetching, real-time form validation, and PDF generation engine; handles 5K+ daily requests with 99.9% uptime.",
             ],
         },
         {
             "name": "Real-Time Collaboration Platform",
-            "tech": "Django, React, TypeScript, WebSocket, Redis, PostgreSQL, Kubernetes",
+            "tech": "Next.js 15, TypeScript, FastAPI, WebSocket, Redis, PostgreSQL, Kubernetes, Zustand",
             "bullets": [
-                "Built multi-user collaborative workspace with real-time document editing, WebSocket-powered chat, and Kanban task management supporting 500+ concurrent users.",
+                "Built multi-user collaborative workspace with real-time document editing, WebSocket-powered chat, and Kanban task management supporting 500+ concurrent users with Zustand state management.",
                 "Deployed on Kubernetes with Redis pub/sub for horizontal scaling, PostgreSQL for persistence, and Prometheus monitoring; achieved sub-100ms message delivery latency.",
             ],
         },
         {
-            "name": "E-Commerce Marketplace Platform",
-            "tech": "Django REST Framework, React, TypeScript, Stripe, AWS S3, PostgreSQL, GraphQL",
+            "name": "E-Commerce Marketplace with GraphQL API",
+            "tech": "Next.js 15, TypeScript, FastAPI, GraphQL, Stripe, AWS S3, PostgreSQL, Tailwind CSS",
             "bullets": [
-                "Developed multi-vendor marketplace with product catalog, shopping cart, Stripe payment integration, and vendor analytics dashboard using Django REST Framework and React with GraphQL API.",
-                "Built responsive React frontend with Tailwind CSS, implemented Elasticsearch product search, and optimized PostgreSQL queries handling 10K+ products and 1K+ daily orders.",
+                "Developed multi-vendor marketplace with product catalog, faceted search, shopping cart, and Stripe payment integration using FastAPI backend with GraphQL API and Next.js 15 App Router frontend.",
+                "Built responsive React frontend with Tailwind CSS, implemented Elasticsearch product search, and optimized SQLAlchemy queries handling 10K+ products and 1K+ daily orders.",
             ],
         },
     ],
     "backend_engineer": [
         {
             "name": "API Gateway & Microservices Mesh",
-            "tech": "FastAPI, Redis, PostgreSQL, Docker, Kubernetes, Nginx, Prometheus, gRPC",
+            "tech": "FastAPI, gRPC, Kafka, Redis, PostgreSQL, Docker, Kubernetes, Nginx, Prometheus",
             "bullets": [
                 "Designed centralized API gateway with JWT authentication, rate limiting, circuit breaker pattern, and request routing for 15+ microservices using FastAPI, Nginx reverse proxy, and gRPC inter-service communication.",
                 "Processes 50K+ requests/minute with sub-10ms routing overhead; integrated Prometheus metrics, OpenTelemetry distributed tracing, and Grafana dashboards for real-time observability.",
@@ -229,7 +177,7 @@ ROLE_PROJECTS = {
         },
         {
             "name": "Event-Driven Notification Microservice",
-            "tech": "FastAPI, Kafka, RabbitMQ, Celery, Redis, PostgreSQL, Docker, Kubernetes",
+            "tech": "FastAPI, Kafka, Redis, PostgreSQL, Docker, Kubernetes, Celery, OpenTelemetry",
             "bullets": [
                 "Architected event-driven notification microservice supporting email, SMS, push, and webhook delivery with Kafka event streaming, template management, and delivery tracking.",
                 "Handles 100K+ notifications/day with priority queuing, retry logic with exponential backoff, and per-channel rate limiting; deployed on Kubernetes with horizontal pod autoscaling.",
@@ -237,144 +185,145 @@ ROLE_PROJECTS = {
         },
         {
             "name": "Distributed Job Scheduler with High Availability",
-            "tech": "Python, Celery, Redis, FastAPI, PostgreSQL, Prometheus, OpenTelemetry",
+            "tech": "Python, Celery, Redis, FastAPI, PostgreSQL, Prometheus, OpenTelemetry, Kubernetes",
             "bullets": [
-                "Built horizontally scalable distributed job scheduler with cron scheduling, dependency chains, dead-letter queues, and WebSocket-based real-time progress monitoring.",
+                "Built horizontally scalable distributed job scheduler with cron scheduling, dependency chains, dead-letter queues, and WebSocket-based real-time progress monitoring on Kubernetes.",
                 "Supports 10K+ scheduled jobs with automatic failover and leader election; OpenTelemetry tracing and Prometheus metrics enabled proactive performance optimization reducing job failures by 60%.",
             ],
         },
     ],
     "cloud_devops_engineer": [
         {
-            "name": "Infrastructure as Code Multi-Environment Platform",
-            "tech": "Terraform, Ansible, AWS (ECS, EKS, RDS, S3, IAM), Docker, Kubernetes, Packer",
+            "name": "Internal Developer Platform with IaC",
+            "tech": "Terraform, Kubernetes, AWS (ECS, EKS, RDS, S3, IAM), Docker, Helm, Packer, Python",
             "bullets": [
-                "Architected reusable Terraform modules provisioning multi-environment AWS infrastructure (VPC, ECS, EKS, RDS, S3) with Ansible configuration management and Packer AMI builds.",
-                "Reduced environment provisioning from 2 days to 30 minutes with self-service Infrastructure as Code templates; implemented policy-as-code compliance validation with automated drift detection.",
+                "Architected Internal Developer Platform (IDP) with self-service Terraform modules provisioning multi-environment AWS infrastructure (VPC, ECS, EKS, RDS, S3) and Helm-based Kubernetes deployments.",
+                "Reduced environment provisioning from 2 days to 30 minutes with platform engineering self-service templates; implemented policy-as-code compliance validation with automated drift detection.",
             ],
         },
         {
             "name": "GitOps CI/CD Pipeline with Canary Deployments",
-            "tech": "Argo CD, Kubernetes, Helm, GitHub Actions, Prometheus, Grafana, HashiCorp Vault",
+            "tech": "Argo CD, Flux CD, Kubernetes, Helm, GitHub Actions, Prometheus, Grafana, HashiCorp Vault",
             "bullets": [
                 "Implemented GitOps-based deployment pipeline with Argo CD, automated canary releases with progressive traffic shifting, and auto-rollback on SLO/SLI violations using Prometheus alerting.",
                 "Manages 20+ microservice deployments on Kubernetes with Helm charts, Vault secrets management, Slack approval gates, and full audit trail; achieved zero-downtime deployments for 12+ months.",
             ],
         },
         {
-            "name": "Observability & SRE Monitoring Stack",
-            "tech": "Prometheus, Grafana, OpenTelemetry, ELK Stack, PagerDuty, Datadog, Python",
+            "name": "Observability & SRE Platform Engineering Stack",
+            "tech": "Prometheus, Grafana, OpenTelemetry, ELK Stack, PagerDuty, Python, Terraform",
             "bullets": [
-                "Built centralized observability platform with Prometheus metrics, OpenTelemetry distributed tracing, Grafana dashboards, and ELK Stack log aggregation across 30+ services.",
+                "Built centralized observability platform with Prometheus metrics, OpenTelemetry distributed tracing, Grafana dashboards, and ELK Stack log aggregation across 30+ services with DevSecOps security scanning.",
                 "Automated incident detection with PagerDuty alerting and SRE runbooks; reduced MTTR from 45 to 12 minutes and established SLO/SLI targets achieving 99.95% platform reliability.",
             ],
         },
     ],
     "software_tester_qa": [
         {
-            "name": "Cross-Browser Test Automation Framework",
-            "tech": "PyTest, Selenium, Playwright, Cypress, GitHub Actions, Docker, BDD/Cucumber",
+            "name": "Playwright-Based Cross-Browser Test Automation Framework",
+            "tech": "Playwright, PyTest, TypeScript, GitHub Actions, Docker, BDD/Cucumber, Python",
             "bullets": [
-                "Architected modular test automation framework with Page Object Model, BDD/Cucumber scenarios, data-driven tests, and parallel execution across Chrome, Firefox, and Safari using Playwright and Selenium.",
+                "Architected modular test automation framework with Page Object Model, BDD/Cucumber scenarios, data-driven tests, and parallel execution across Chrome, Firefox, and Safari using Playwright with Python and TypeScript.",
                 "Integrated into CI/CD pipeline via GitHub Actions with Docker containers; implemented smart test selection based on code changes, reducing regression test suite runtime by 60%.",
             ],
         },
         {
             "name": "API Contract Testing & Quality Platform",
-            "tech": "PyTest, Pact, REST Assured, Postman, Docker, PostgreSQL, Swagger/OpenAPI",
+            "tech": "PyTest, REST Assured, Postman, Pact, Docker, PostgreSQL, Swagger/OpenAPI, Python",
             "bullets": [
                 "Built consumer-driven contract testing system validating 50+ REST API endpoints across 15 microservices with Pact broker, REST Assured assertions, and Swagger/OpenAPI schema validation.",
                 "Automated API regression testing in CI/CD pipeline; caught 30+ breaking changes per quarter before deployment, preventing production integration failures and reducing QA cycle time by 40%.",
             ],
         },
         {
-            "name": "Performance Load Testing & Benchmarking Suite",
-            "tech": "Locust, JMeter, Python, Grafana, Prometheus, InfluxDB, Docker",
+            "name": "Performance Testing & AI-Assisted Quality Suite",
+            "tech": "k6, Locust, Python, Grafana, Prometheus, InfluxDB, Docker, JMeter",
             "bullets": [
-                "Designed automated load testing framework simulating 10K+ concurrent users with realistic traffic patterns, performance regression detection, and SLA threshold monitoring via Grafana dashboards.",
-                "Generated performance benchmarking reports comparing against baselines with Prometheus metrics; automated alerting on p95/p99 latency breaches reduced performance-related incidents by 50%.",
+                "Designed automated performance testing framework with k6 and Locust simulating 10K+ concurrent users with realistic traffic patterns, SLA threshold monitoring, and AI-assisted test generation.",
+                "Generated performance benchmarking reports with Prometheus metrics and Grafana dashboards; automated alerting on p95/p99 latency breaches reduced performance-related incidents by 50%.",
             ],
         },
     ],
     "react_native_developer": [
         {
             "name": "Cross-Platform Food Delivery App (iOS & Android)",
-            "tech": "React Native, Expo, Redux Toolkit, Firebase, TypeScript, Stripe, Push Notifications",
+            "tech": "React Native, Expo SDK 52, TypeScript, Zustand, Firebase, Stripe, TanStack Query",
             "bullets": [
-                "Developed cross-platform food delivery app for iOS and Android with real-time order tracking, push notifications, Stripe payment integration, and Firebase authentication using React Native with Expo.",
-                "Implemented Redux Toolkit state management, React Navigation deep linking, and offline-first architecture with AsyncStorage; published to App Store and Google Play with 4.6+ rating.",
+                "Developed cross-platform food delivery app for iOS and Android with real-time order tracking, push notifications, Stripe payment integration, and Firebase authentication using React Native with Expo SDK 52.",
+                "Implemented Zustand state management, TanStack Query data fetching, React Navigation deep linking, and offline-first architecture with MMKV storage; published to App Store and Google Play with 4.6+ rating.",
             ],
         },
         {
-            "name": "Social Fitness Tracker with Native Modules",
-            "tech": "React Native CLI, TypeScript, New Architecture (Fabric/TurboModules), Zustand, REST API",
+            "name": "Social Fitness Tracker with New Architecture",
+            "tech": "React Native CLI, TypeScript, New Architecture (Fabric/TurboModules/JSI), Zustand, Reanimated 3",
             "bullets": [
                 "Built cross-platform fitness tracking app with React Native New Architecture (Fabric, TurboModules, JSI) for native HealthKit/Google Fit integration, achieving 2x rendering performance improvement.",
-                "Implemented offline-first sync with MMKV storage, Reanimated 3 gesture animations, and optimistic UI updates; Zustand state management with React Query for efficient API caching.",
+                "Implemented offline-first sync with MMKV storage, Reanimated 3 gesture animations, and optimistic UI updates; Zustand state management with TanStack Query for efficient API caching.",
             ],
         },
         {
             "name": "Enterprise Field Service Mobile App",
-            "tech": "React Native, Detox, Fastlane, CodePush, SQLite, EAS Build, CI/CD",
+            "tech": "React Native, TypeScript, Detox, EAS Build, CodePush, SQLite, Fastlane, CI/CD",
             "bullets": [
                 "Developed offline-capable enterprise mobile app with job scheduling, photo capture, digital signatures, and GPS tracking using React Native CLI with SQLite for local-first data persistence.",
-                "Automated CI/CD pipeline with Fastlane for App Store/Play Store deployments, EAS Build for cloud builds, CodePush for OTA updates, and Detox E2E testing with 85%+ code coverage.",
+                "Automated CI/CD pipeline with EAS Build for cloud builds, Fastlane for App Store/Play Store deployments, CodePush for OTA updates, and Detox E2E testing with 85%+ code coverage.",
             ],
         },
     ],
     "frontend_developer": [
         {
             "name": "Real-Time Collaboration Dashboard",
-            "tech": "React 18, Next.js, TypeScript, WebSocket, Tailwind CSS, Zustand, Redux Toolkit",
+            "tech": "React 19, Next.js 15 App Router, TypeScript, WebSocket, Tailwind CSS, Zustand, TanStack Query",
             "bullets": [
-                "Built real-time collaborative workspace with drag-and-drop task boards, inline editing, and live cursor presence using React 18 concurrent features, Zustand state management, and WebSocket connections.",
-                "Implemented Next.js App Router with SSR/SSG for SEO optimization, TypeScript strict mode, and Tailwind CSS responsive design; achieved 95+ Lighthouse score and WCAG 2.1 AA accessibility compliance.",
+                "Built real-time collaborative workspace with drag-and-drop task boards, inline editing, and live cursor presence using React Server Components, Zustand state management, and WebSocket connections.",
+                "Implemented Next.js 15 App Router with SSR/SSG for SEO optimization, TypeScript strict mode, TanStack Query data fetching, and Tailwind CSS responsive design; achieved 95+ Lighthouse score and WCAG 2.1 AA compliance.",
             ],
         },
         {
             "name": "E-Commerce Storefront with Core Web Vitals Optimization",
-            "tech": "React, Redux Toolkit, TypeScript, Vite, Styled Components, Stripe, REST API",
+            "tech": "React 19, TypeScript, Vite, Tailwind CSS, Zustand, Stripe, Playwright, REST API",
             "bullets": [
-                "Developed responsive e-commerce frontend with product catalog, faceted search, shopping cart, and Stripe checkout using React with Redux Toolkit, built with Vite for instant HMR and optimized bundle size.",
-                "Implemented lazy loading, code splitting, image optimization, and Core Web Vitals tuning achieving 95+ Lighthouse performance score; reduced LCP by 40% and improved conversion rate by 12%.",
+                "Developed responsive e-commerce frontend with product catalog, faceted search, shopping cart, and Stripe checkout using React with Zustand state management, built with Vite for instant HMR and optimized bundle size.",
+                "Implemented lazy loading, code splitting, image optimization, and Core Web Vitals tuning achieving 95+ Lighthouse performance score; Playwright E2E tests reduced LCP by 40% and improved conversion rate by 12%.",
             ],
         },
         {
             "name": "Accessible Design System & Component Library",
-            "tech": "React, Storybook, TypeScript, Tailwind CSS, Jest, Vitest, React Testing Library",
+            "tech": "React 19, Storybook, TypeScript, Tailwind CSS, Radix UI, Vitest, Playwright",
             "bullets": [
-                "Architected shared component library with 50+ accessible, theme-aware React components using TypeScript, Tailwind CSS, and ARIA attributes; adopted across 4 product teams reducing UI development time by 35%.",
-                "Built full Storybook documentation with Vitest unit tests, React Testing Library integration tests, visual regression testing, and automated accessibility audits; published to npm with semantic versioning.",
+                "Architected shared component library with 50+ accessible React components using TypeScript, Tailwind CSS, Radix UI primitives, and ARIA attributes; adopted across 4 product teams reducing UI development time by 35%.",
+                "Built full Storybook documentation with Vitest unit tests, Playwright integration tests, visual regression testing, and automated WCAG 2.1 accessibility audits; published to npm with semantic versioning.",
             ],
         },
     ],
     "seo_digital_marketing": [
         {
-            "name": "Technical SEO Audit & Analytics Platform",
+            "name": "AI-Powered Technical SEO Audit & Analytics Platform",
             "tech": "Python, GA4, Google Search Console API, SEMrush API, React, Google Tag Manager",
             "bullets": [
-                "Developed automated technical SEO audit tool that crawls websites, identifies on-page/off-page issues, schema markup errors, and Core Web Vitals problems with prioritized fix recommendations.",
+                "Developed AI-powered technical SEO audit tool that crawls websites, identifies on-page/off-page issues, schema markup errors, and Core Web Vitals problems with prioritized fix recommendations.",
                 "Built analytics dashboard integrating GA4, Google Search Console, and SEMrush API data with Google Tag Manager event tracking; improved organic search traffic by 45% across 10+ client websites.",
             ],
         },
         {
             "name": "Content Marketing & Email Automation Pipeline",
-            "tech": "Python, WordPress API, HubSpot, Mailchimp API, A/B Testing, UTM Tracking",
+            "tech": "Python, WordPress API, HubSpot, Mailchimp API, A/B Testing, UTM Tracking, AI Tools",
             "bullets": [
-                "Built content marketing pipeline with keyword research automation, SEO-optimized content generation, and multi-channel publishing across WordPress, email (Mailchimp/HubSpot), and social platforms.",
+                "Built AI-assisted content marketing pipeline with keyword research automation, SEO-optimized content generation, and multi-channel publishing across WordPress, email (Mailchimp/HubSpot), and social platforms.",
                 "Implemented email marketing automation with A/B testing, UTM tracking, conversion rate optimization, and engagement analytics; increased email open rates by 28% and click-through rates by 35%.",
             ],
         },
         {
-            "name": "Multi-Platform Social Media & PPC Management Tool",
-            "tech": "Python, React, Meta Ads API, Google Ads API, PostgreSQL, Looker, Programmatic",
+            "name": "Multi-Platform Social Media & Programmatic Ads Tool",
+            "tech": "Python, React, Meta Ads API, Google Ads API, PostgreSQL, Looker, GA4, Programmatic",
             "bullets": [
                 "Developed multi-platform social media scheduler with Google Ads and Meta Ads campaign management, programmatic advertising integration, and real-time engagement tracking across 10+ accounts.",
-                "Built Looker analytics dashboard with cross-channel PPC/SEM performance metrics, retargeting audience insights, and automated ROI reporting; reduced cost-per-acquisition by 22% through data-driven budget optimization.",
+                "Built Looker analytics dashboard with GA4 integration, cross-channel PPC/SEM performance metrics, retargeting audience insights, and automated ROI reporting; reduced cost-per-acquisition by 22% through data-driven optimization.",
             ],
         },
     ],
 }
+
 
 
 # ============================================================================
@@ -644,7 +593,10 @@ def generate_pdf_resume(role_key: str, profile: dict, db, experience_years: int 
         pdf.set_font("Helvetica", "", 8.5)
         pdf.set_text_color(60, 60, 60)
         skills_text = ", ".join(skill_list)
+        save_margin = pdf.l_margin
+        pdf.l_margin = pdf.get_x()
         pdf.multi_cell(w=0, h=4.5, text=skills_text)
+        pdf.l_margin = save_margin
         pdf.ln(0.2)
     pdf.ln(1)
 
@@ -755,7 +707,10 @@ def generate_pdf_resume_from_data(ai_result: dict, profile: dict) -> bytes:
             pdf.cell(w=cat_w, h=4.5, text=f"{cat}:")
             pdf.set_font("Helvetica", "", 8.5)
             pdf.set_text_color(60, 60, 60)
+            save_margin = pdf.l_margin
+            pdf.l_margin = pdf.get_x()
             pdf.multi_cell(w=0, h=4.5, text=", ".join(items))
+            pdf.l_margin = save_margin
             pdf.ln(0.2)
         pdf.ln(1)
 

@@ -948,7 +948,12 @@ export default function Home() {
               {jdResult.skills && jdResult.skills.length > 0 && (
                 <div className="jd-section">
                   <h4>Technical Skills</h4>
-                  <div className="jd-tags">{jdResult.skills.map((s, i) => <span key={i} className="jd-tag skill">{s}</span>)}</div>
+                  {jdResult.skills.map((s, i) => (
+                    <div key={i} style={{ marginBottom: 6 }}>
+                      <strong style={{ fontSize: 13, color: "var(--text-secondary)" }}>{typeof s === "string" ? s : s.category}: </strong>
+                      <span>{Array.isArray(s.skills) ? s.skills.join(", ") : String(s)}</span>
+                    </div>
+                  ))}
                 </div>
               )}
 

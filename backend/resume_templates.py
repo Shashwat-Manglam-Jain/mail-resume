@@ -621,12 +621,25 @@ def generate_pdf_resume(role_key: str, profile: dict, db, experience_years: int 
     pdf.multi_cell(w=0, h=4, text=summary)
     pdf.ln(1.5)
 
+    # ── Education ─────────────────────────────────────────────────────
+    pdf.section_header("Education")
+    pdf.set_font("Helvetica", "B", 9)
+    pdf.set_text_color(30, 30, 30)
+    pdf.cell(w=0, h=5, text=education)
+    pdf.set_font("Helvetica", "", 8.5)
+    pdf.set_text_color(100, 100, 100)
+    pdf.cell(w=0, h=5, text=grad_year,
+             align="R", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(1)
+
     # ── Technical Skills ──────────────────────────────────────────────
     pdf.section_header("Technical Skills")
+    cat_names = list(template["skills"].keys())
+    pdf.set_font("Helvetica", "B", 8.5)
+    cat_w = max(pdf.get_string_width(c + ":") for c in cat_names) + 3 if cat_names else 38
     for category, skill_list in template["skills"].items():
         pdf.set_font("Helvetica", "B", 8.5)
         pdf.set_text_color(40, 40, 40)
-        cat_w = 38
         pdf.cell(w=cat_w, h=4.5, text=f"{category}:")
         pdf.set_font("Helvetica", "", 8.5)
         pdf.set_text_color(60, 60, 60)
@@ -674,16 +687,6 @@ def generate_pdf_resume(role_key: str, profile: dict, db, experience_years: int 
             pdf.ln(0.5)
         pdf.ln(0.5)
 
-    # ── Education (at the end) ────────────────────────────────────────
-    pdf.section_header("Education")
-    pdf.set_font("Helvetica", "B", 9)
-    pdf.set_text_color(30, 30, 30)
-    pdf.cell(w=0, h=5, text=education)
-    pdf.set_font("Helvetica", "", 8.5)
-    pdf.set_text_color(100, 100, 100)
-    pdf.cell(w=0, h=5, text=grad_year,
-             align="R", new_x="LMARGIN", new_y="NEXT")
-
     return bytes(pdf.output())
 
 
@@ -723,17 +726,33 @@ def generate_pdf_resume_from_data(ai_result: dict, profile: dict) -> bytes:
         pdf.multi_cell(w=0, h=4, text=summary)
         pdf.ln(1.5)
 
+    # ── Education ─────────────────────────────────────────────────────
+    pdf.section_header("Education")
+    pdf.set_font("Helvetica", "B", 9)
+    pdf.set_text_color(30, 30, 30)
+    pdf.cell(w=0, h=5, text=education)
+    pdf.set_font("Helvetica", "", 8.5)
+    pdf.set_text_color(100, 100, 100)
+    pdf.cell(w=0, h=5, text=grad_year,
+             align="R", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(1)
+
     skills = ai_result.get("skills", [])
     if skills:
         pdf.section_header("Technical Skills")
+        cat_names = [c.get("category", "") for c in skills if isinstance(c, dict) and c.get("category")]
+        pdf.set_font("Helvetica", "B", 8.5)
+        cat_w = max(pdf.get_string_width(c + ":") for c in cat_names) + 3 if cat_names else 38
         for cat_obj in skills:
+            if isinstance(cat_obj, str):
+                continue
             cat = cat_obj.get("category", "")
             items = cat_obj.get("skills", [])
             if not cat or not items:
                 continue
             pdf.set_font("Helvetica", "B", 8.5)
             pdf.set_text_color(40, 40, 40)
-            pdf.cell(w=38, h=4.5, text=f"{cat}:")
+            pdf.cell(w=cat_w, h=4.5, text=f"{cat}:")
             pdf.set_font("Helvetica", "", 8.5)
             pdf.set_text_color(60, 60, 60)
             pdf.multi_cell(w=0, h=4.5, text=", ".join(items))
@@ -783,15 +802,6 @@ def generate_pdf_resume_from_data(ai_result: dict, profile: dict) -> bytes:
         for a in achievements:
             pdf.bullet(a)
         pdf.ln(1)
-
-    pdf.section_header("Education")
-    pdf.set_font("Helvetica", "B", 9)
-    pdf.set_text_color(30, 30, 30)
-    pdf.cell(w=0, h=5, text=education)
-    pdf.set_font("Helvetica", "", 8.5)
-    pdf.set_text_color(100, 100, 100)
-    pdf.cell(w=0, h=5, text=grad_year,
-             align="R", new_x="LMARGIN", new_y="NEXT")
 
     return bytes(pdf.output())
 

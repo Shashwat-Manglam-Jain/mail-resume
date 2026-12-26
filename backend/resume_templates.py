@@ -23,7 +23,7 @@ ROLE_PROJECTS = {
     "python_developer": [
         {
             "name": "Microservices Resume Automation Platform",
-            "tech": "Python 3.12, FastAPI, AsyncIO, Pydantic v2, PostgreSQL, Redis, Celery, Docker, REST API",
+            "tech": "Python 3.12, FastAPI, AsyncIO, Pydantic v2, PostgreSQL, Redis, Celery, Docker, REST API, TypeScript",
             "bullets": [
                 "Architected event-driven microservices platform with FastAPI and AsyncIO handling 5K+ daily API requests, Celery task queues for async PDF generation, and Redis caching reducing response latency by 40%.",
                 "Implemented SQLAlchemy 2.0 ORM with Alembic migrations, Pydantic v2 data validation, JWT authentication, and OpenAPI documentation serving 15+ REST API endpoints with 99.9% uptime.",
@@ -31,41 +31,41 @@ ROLE_PROJECTS = {
         },
         {
             "name": "LLM-Integrated Data Processing Pipeline",
-            "tech": "Python 3.12, FastAPI, LangChain, OpenAI API, Kafka, Redis, Docker, AWS Lambda",
+            "tech": "Python 3.12, FastAPI, LangChain, OpenAI API, Kafka, Redis, Docker, AWS Lambda, OpenTelemetry",
             "bullets": [
                 "Built AI-powered data processing pipeline integrating LLM APIs (OpenAI, Groq) with RAG retrieval for intelligent document parsing, processing 500K+ records daily with 95% extraction accuracy.",
-                "Deployed serverless functions on AWS Lambda with Kafka event streaming, Redis caching, and Datadog APM distributed tracing; reduced processing costs by 35% while improving throughput by 60%.",
+                "Deployed serverless functions on AWS Lambda with Kafka event streaming, Redis caching, and OpenTelemetry distributed tracing; reduced processing costs by 35% while improving throughput by 60%.",
             ],
         },
         {
             "name": "Infrastructure as Code Automation Toolkit",
-            "tech": "Terraform, Docker, Kubernetes, AWS (ECS, EC2, RDS, S3), GitHub Actions, Datadog",
+            "tech": "Terraform, Docker, Kubernetes, AWS (ECS, EC2, RDS, S3), GitHub Actions, Prometheus, Grafana",
             "bullets": [
                 "Automated provisioning of multi-environment AWS infrastructure (VPC, ECS, RDS, S3) using Terraform modules with CI/CD integration via GitHub Actions and policy-as-code compliance validation.",
-                "Reduced deployment time from 2 days to 30 minutes; implemented blue-green deployments on ECS with CloudWatch health monitoring and automated rollback, cutting production incidents by 45%.",
+                "Reduced deployment time from 2 days to 30 minutes; implemented blue-green deployments on ECS with Prometheus health monitoring, Grafana dashboards, and automated rollback, cutting production incidents by 45%.",
             ],
         },
         {
             "name": "Distributed Task Queue with Observability Stack",
-            "tech": "FastAPI, Celery, Redis, PostgreSQL, WebSocket, Datadog, CloudWatch",
+            "tech": "FastAPI, Celery, Redis, PostgreSQL, WebSocket, Prometheus, OpenTelemetry, Grafana, gRPC",
             "bullets": [
-                "Built horizontally scalable distributed task queue handling 10K+ tasks/hour with priority scheduling, dead-letter queues, retry logic, and real-time WebSocket progress tracking.",
-                "Integrated Datadog APM distributed tracing and metrics; CloudWatch dashboards enabled proactive bottleneck detection, improving system throughput by 35%.",
+                "Built horizontally scalable distributed task queue handling 10K+ tasks/hour with priority scheduling, dead-letter queues, retry logic, gRPC inter-service calls, and real-time WebSocket progress tracking.",
+                "Integrated OpenTelemetry distributed tracing and Prometheus metrics; Grafana dashboards enabled proactive bottleneck detection, improving system throughput by 35%.",
             ],
         },
     ],
     "software_engineer": [
         {
             "name": "Cloud-Native Resume Builder & Email Platform",
-            "tech": "Python, FastAPI, React, JavaScript, PostgreSQL, Docker, Kubernetes, REST API, CI/CD",
+            "tech": "Python, FastAPI, React, TypeScript, PostgreSQL, Docker, Kubernetes, REST API, CI/CD, Prometheus",
             "bullets": [
-                "Designed and deployed cloud-native microservices architecture with FastAPI backend, React/JavaScript frontend, and PostgreSQL; containerized with Docker and orchestrated on Kubernetes with zero-downtime deployments.",
-                "Implemented system design patterns including circuit breaker, rate limiting, and event-driven messaging; achieved 99.9% API uptime serving 5K+ daily requests with sub-200ms p95 latency.",
+                "Designed and deployed cloud-native microservices architecture with FastAPI backend, React/TypeScript frontend, and PostgreSQL; containerized with Docker and orchestrated on Kubernetes with zero-downtime deployments.",
+                "Implemented system design patterns including circuit breaker, rate limiting, and event-driven messaging via Kafka; achieved 99.9% API uptime serving 5K+ daily requests with sub-200ms p95 latency.",
             ],
         },
         {
             "name": "Scalable REST API Framework with gRPC Services",
-            "tech": "Python, FastAPI, gRPC, Docker, PostgreSQL, MongoDB, OpenAPI, GitHub Actions",
+            "tech": "Python, FastAPI, gRPC, Docker, PostgreSQL, MongoDB, OpenAPI, GitHub Actions, OpenTelemetry",
             "bullets": [
                 "Built CLI tool generating production-ready microservice scaffolds with CRUD endpoints, database migrations (PostgreSQL/MongoDB), gRPC service definitions, and OpenAPI documentation.",
                 "Adopted by 3 engineering teams; reduced new service bootstrap time from 3 days to 2 hours with standardized code review, TDD test suites, and CI/CD pipeline templates via GitHub Actions.",
@@ -73,43 +73,43 @@ ROLE_PROJECTS = {
         },
         {
             "name": "Zero-Downtime CI/CD Deployment Pipeline",
-            "tech": "GitHub Actions, Docker, AWS ECS/EKS, Terraform, Datadog, CloudWatch",
+            "tech": "GitHub Actions, Docker, AWS ECS/EKS, Terraform, Prometheus, Grafana, OpenTelemetry, Kafka",
             "bullets": [
                 "Architected end-to-end CI/CD pipeline with automated unit/integration testing, container security scanning, and blue-green deployments to AWS ECS with health-check-based auto-rollback.",
-                "Reduced release cycle from 2 days to 30 minutes; integrated Datadog APM metrics, distributed tracing, and CloudWatch dashboards for deployment monitoring, achieving zero failed deployments over 6 months.",
+                "Reduced release cycle from 2 days to 30 minutes; integrated Prometheus metrics, OpenTelemetry tracing, and Grafana dashboards for deployment monitoring, achieving zero failed deployments over 6 months.",
             ],
         },
     ],
     "ai_ml_data_science": [
         {
-            "name": "Enterprise RAG Document Q&A with AI Agents",
-            "tech": "LangChain, LlamaIndex, Pinecone, pgvector, FastAPI, OpenAI, Python, Docker",
+            "name": "Enterprise RAG Document Q&A with Multi-Agent AI",
+            "tech": "LangChain, LlamaIndex, Pinecone, Weaviate, pgvector, FastAPI, OpenAI, Python, Docker",
             "bullets": [
-                "Built retrieval-augmented generation (RAG) pipeline with multi-agent orchestration indexing 10K+ documents using semantic chunking, vector embeddings, and hybrid search combining dense retrieval with BM25 reranking.",
-                "Deployed production RAG API on FastAPI with Pinecone vector database, pgvector fallback, prompt engineering guardrails, and LLM evaluation metrics; achieved 92% answer accuracy with source citations.",
+                "Built retrieval-augmented generation (RAG) pipeline with multi-agent orchestration indexing 10K+ documents using semantic chunking, vector embeddings (Pinecone, Weaviate, pgvector), and hybrid search combining dense retrieval with BM25 reranking.",
+                "Deployed production RAG API on FastAPI with prompt engineering guardrails, LLM evaluation metrics, and multi-agent systems for task decomposition; achieved 92% answer accuracy with source citations.",
             ],
         },
         {
             "name": "ML-Powered Churn Prediction with MLOps Pipeline",
-            "tech": "XGBoost, Scikit-learn, FastAPI, MLflow, Kubeflow, Feature Store, A/B Testing, Python",
+            "tech": "XGBoost, Scikit-learn, TensorFlow, FastAPI, MLflow, Kubeflow, Feature Store, A/B Testing, Python",
             "bullets": [
-                "Developed end-to-end ML pipeline with feature engineering (50+ features), model training (XGBoost, LightGBM), hyperparameter tuning, and real-time scoring API serving predictions for 50K+ users.",
+                "Developed end-to-end ML pipeline with feature engineering (50+ features), model training (XGBoost, LightGBM, TensorFlow), hyperparameter tuning, and real-time scoring API serving predictions for 50K+ users.",
                 "Implemented MLflow experiment tracking, Kubeflow pipeline orchestration, feature store integration, and A/B testing framework for model comparison; reduced customer churn by 18% within first quarter.",
             ],
         },
         {
             "name": "LLM Fine-Tuning & Inference Service",
-            "tech": "PyTorch, Hugging Face Transformers, LoRA/PEFT, vLLM, FastAPI, Docker, Kubernetes",
+            "tech": "PyTorch, Hugging Face Transformers, LoRA/PEFT, vLLM, FastAPI, Docker, Kubernetes, Chroma",
             "bullets": [
-                "Fine-tuned transformer models using LoRA/PEFT on domain-specific data achieving 94% accuracy; deployed with vLLM serving and Redis caching, handling 5K+ requests/minute with batch inference.",
-                "Containerized with Docker, orchestrated on Kubernetes with auto-scaling; implemented model versioning, A/B testing, and Weights & Biases experiment tracking for continuous model improvement.",
+                "Fine-tuned transformer models using LoRA/PEFT on domain-specific data with Chroma vector store achieving 94% accuracy; deployed with vLLM serving and Redis caching, handling 5K+ requests/minute with batch inference.",
+                "Containerized with Docker, orchestrated on Kubernetes with auto-scaling; implemented model versioning, A/B testing, prompt engineering optimization, and Weights & Biases experiment tracking.",
             ],
         },
         {
             "name": "Multi-Agent AI System with MLOps Framework",
-            "tech": "LangChain, MLflow, PyTorch, Airflow, AWS SageMaker, TorchServe, Datadog, Python",
+            "tech": "LangChain, MLflow, PyTorch, TensorFlow, Airflow, AWS SageMaker, TorchServe, Datadog, Python",
             "bullets": [
-                "Architected multi-agent AI system with LangChain agent orchestration, tool-use capabilities, and memory management; integrated with MLflow tracking and Airflow pipeline scheduling for production deployment.",
+                "Architected multi-agent AI system with LangChain agent orchestration, tool-use capabilities, prompt engineering, and memory management; integrated with MLflow tracking and Airflow pipeline scheduling.",
                 "Implemented data drift detection, model performance monitoring with Datadog metrics, and automated retraining triggers; reduced model deployment time from 2 weeks to 4 hours.",
             ],
         },
@@ -117,25 +117,25 @@ ROLE_PROJECTS = {
     "data_engineer": [
         {
             "name": "Real-Time Streaming Data Lakehouse Platform",
-            "tech": "Apache Kafka, PySpark, Delta Lake, Apache Iceberg, Databricks, Airflow, AWS (S3, EMR)",
+            "tech": "Apache Kafka, PySpark, Delta Lake, Apache Iceberg, Databricks, Airflow, AWS (S3, EMR), Great Expectations",
             "bullets": [
-                "Architected real-time data ingestion pipeline processing 1M+ events/day using Kafka, Spark Streaming, and Delta Lake with exactly-once semantics, schema evolution, and Apache Iceberg table format.",
-                "Built Datadog monitoring dashboards tracking pipeline SLAs, data freshness, and processing lag; implemented automated alerting and self-healing, reducing data incidents by 75%.",
+                "Architected real-time data ingestion pipeline processing 1M+ events/day using Kafka, Spark Streaming, Delta Lake, and Databricks with exactly-once semantics, schema evolution, and Apache Iceberg table format.",
+                "Implemented data quality validation with Great Expectations, data lineage tracking, and Datadog monitoring dashboards tracking pipeline SLAs and data freshness; reduced data incidents by 75%.",
             ],
         },
         {
-            "name": "Automated Data Quality & Validation Framework",
-            "tech": "Great Expectations, dbt, Python, SQL, PostgreSQL, Snowflake, Slack API, CI/CD",
+            "name": "Automated Data Quality & Governance Framework",
+            "tech": "Great Expectations, dbt, Python, SQL, PostgreSQL, Snowflake, Slack API, CI/CD, Data Governance",
             "bullets": [
-                "Developed automated data validation framework with Great Expectations for schema enforcement, statistical anomaly detection, and dbt data tests across 50+ data sources in Snowflake.",
-                "Reduced data quality incidents by 80% with CI/CD-integrated validation hooks; automated reconciliation jobs and Slack alerting cut incident response time from hours to minutes.",
+                "Developed automated data validation framework with Great Expectations for schema enforcement, statistical anomaly detection, data governance policies, and dbt data tests across 50+ data sources in Snowflake.",
+                "Reduced data quality incidents by 80% with CI/CD-integrated validation hooks and data lineage tracking; automated reconciliation jobs and Slack alerting cut incident response time from hours to minutes.",
             ],
         },
         {
             "name": "ELT Orchestration & Cloud Data Warehouse Platform",
-            "tech": "Airflow, dbt, Snowflake, BigQuery, SQL, Python, Terraform, Apache Iceberg, Docker",
+            "tech": "Airflow, dbt, Snowflake, BigQuery, SQL, Python, Terraform, Apache Iceberg, Docker, Databricks",
             "bullets": [
-                "Designed modular ELT framework with Airflow DAG orchestration, dbt transformations, incremental loads, and data modeling best practices across Snowflake and BigQuery warehouses.",
+                "Designed modular ELT framework with Airflow DAG orchestration, dbt transformations, incremental loads, data modeling best practices, and data governance standards across Snowflake and BigQuery warehouses.",
                 "Built self-service data pipeline provisioning for 20+ analysts with templated DAGs, dbt packages, and configuration-driven transformations; reduced new pipeline setup from 5 days to 2 hours.",
             ],
         },
@@ -143,156 +143,156 @@ ROLE_PROJECTS = {
     "full_stack_developer": [
         {
             "name": "Full-Stack Resume Automation Platform",
-            "tech": "Next.js 15 App Router, FastAPI, JavaScript, PostgreSQL, Redis, Docker, Tailwind CSS",
+            "tech": "Next.js 15 App Router, FastAPI, TypeScript, PostgreSQL, Redis, Docker, Tailwind CSS, TanStack Query",
             "bullets": [
                 "Architected full-stack application with Next.js 15 App Router (React Server Components) frontend, FastAPI REST API backend, PostgreSQL database, and Redis caching; deployed with Docker Compose and GitHub Actions CI/CD.",
-                "Implemented JWT authentication, responsive UI with Tailwind CSS, React Query data fetching, real-time form validation, and PDF generation engine; handles 5K+ daily requests with 99.9% uptime.",
+                "Implemented JWT authentication, responsive UI with Tailwind CSS, TanStack Query data fetching, Zustand state management, real-time form validation, and PDF generation engine; handles 5K+ daily requests with 99.9% uptime.",
             ],
         },
         {
             "name": "Real-Time Collaboration Platform",
-            "tech": "Next.js 15, JavaScript, FastAPI, WebSocket, Redis, PostgreSQL, Kubernetes, Redux Toolkit",
+            "tech": "Next.js 15, TypeScript, FastAPI, WebSocket, Redis, PostgreSQL, Kubernetes, Zustand, Playwright",
             "bullets": [
-                "Built multi-user collaborative workspace with real-time document editing, WebSocket-powered chat, and Kanban task management supporting 500+ concurrent users with Redux Toolkit state management.",
-                "Deployed on Kubernetes with Redis pub/sub for horizontal scaling, PostgreSQL for persistence, and Datadog monitoring; achieved sub-100ms message delivery latency.",
+                "Built multi-user collaborative workspace with real-time document editing, WebSocket-powered chat, and Kanban task management supporting 500+ concurrent users with Zustand state management and TanStack Query.",
+                "Deployed on Kubernetes with Redis pub/sub for horizontal scaling, PostgreSQL for persistence, Prometheus monitoring, and Playwright E2E tests; achieved sub-100ms message delivery latency.",
             ],
         },
         {
             "name": "E-Commerce Marketplace with GraphQL API",
-            "tech": "Next.js 15, JavaScript, FastAPI, GraphQL, Stripe, AWS S3, PostgreSQL, Tailwind CSS",
+            "tech": "Next.js 15, TypeScript, FastAPI, GraphQL, Stripe, AWS S3, PostgreSQL, Tailwind CSS, Playwright",
             "bullets": [
-                "Developed multi-vendor marketplace with product catalog, faceted search, shopping cart, and Stripe payment integration using FastAPI backend with GraphQL API and Next.js 15 App Router frontend.",
-                "Built responsive React frontend with Tailwind CSS, implemented Elasticsearch product search, and optimized SQLAlchemy queries handling 10K+ products and 1K+ daily orders.",
+                "Developed multi-vendor marketplace with product catalog, faceted search, shopping cart, and Stripe payment integration using FastAPI backend with GraphQL API and Next.js 15 App Router frontend with Server Components.",
+                "Built responsive React frontend with Tailwind CSS and Playwright E2E tests, implemented Elasticsearch product search, and optimized SQLAlchemy queries handling 10K+ products and 1K+ daily orders.",
             ],
         },
     ],
     "backend_engineer": [
         {
             "name": "API Gateway & Microservices Mesh",
-            "tech": "FastAPI, gRPC, Kafka, Redis, PostgreSQL, Docker, Kubernetes, Nginx, Datadog",
+            "tech": "FastAPI, gRPC, Kafka, Redis, PostgreSQL, Docker, Kubernetes, Nginx, Prometheus, OpenTelemetry",
             "bullets": [
                 "Designed centralized API gateway with JWT authentication, rate limiting, circuit breaker pattern, and request routing for 15+ microservices using FastAPI, Nginx reverse proxy, and gRPC inter-service communication.",
-                "Processes 50K+ requests/minute with sub-10ms routing overhead; integrated Datadog APM metrics, distributed tracing, and CloudWatch dashboards for real-time observability.",
+                "Processes 50K+ requests/minute with sub-10ms routing overhead; integrated Prometheus metrics, OpenTelemetry distributed tracing, and Grafana dashboards for real-time observability.",
             ],
         },
         {
             "name": "Event-Driven Notification Microservice",
-            "tech": "FastAPI, Kafka, Redis, PostgreSQL, Docker, Kubernetes, Celery, Datadog",
+            "tech": "FastAPI, Kafka, Redis, PostgreSQL, Docker, Kubernetes, Celery, OpenTelemetry, Node.js, Express.js",
             "bullets": [
-                "Architected event-driven notification microservice supporting email, SMS, push, and webhook delivery with Kafka event streaming, template management, and delivery tracking.",
+                "Architected event-driven notification microservice supporting email, SMS, push, and webhook delivery with Kafka event streaming, Node.js/Express.js workers, template management, and delivery tracking.",
                 "Handles 100K+ notifications/day with priority queuing, retry logic with exponential backoff, and per-channel rate limiting; deployed on Kubernetes with horizontal pod autoscaling.",
             ],
         },
         {
             "name": "Distributed Job Scheduler with High Availability",
-            "tech": "Python, Celery, Redis, FastAPI, PostgreSQL, Datadog, CloudWatch, Kubernetes",
+            "tech": "Python, Celery, Redis, FastAPI, PostgreSQL, Prometheus, OpenTelemetry, Kubernetes, Grafana",
             "bullets": [
                 "Built horizontally scalable distributed job scheduler with cron scheduling, dependency chains, dead-letter queues, and WebSocket-based real-time progress monitoring on Kubernetes.",
-                "Supports 10K+ scheduled jobs with automatic failover and leader election; Datadog APM tracing and CloudWatch metrics enabled proactive performance optimization reducing job failures by 60%.",
+                "Supports 10K+ scheduled jobs with automatic failover and leader election; OpenTelemetry tracing and Prometheus metrics with Grafana dashboards enabled proactive performance optimization reducing job failures by 60%.",
             ],
         },
     ],
     "cloud_devops_engineer": [
         {
             "name": "Internal Developer Platform with IaC",
-            "tech": "Terraform, Kubernetes, AWS (ECS, EKS, RDS, S3, IAM), Docker, Helm, Packer, Python",
+            "tech": "Terraform, Kubernetes, AWS (ECS, EKS, RDS, S3, IAM), Docker, Helm, Packer, Python, Platform Engineering",
             "bullets": [
-                "Architected Internal Developer Platform (IDP) with self-service Terraform modules provisioning multi-environment AWS infrastructure (VPC, ECS, EKS, RDS, S3) and Helm-based Kubernetes deployments.",
-                "Reduced environment provisioning from 2 days to 30 minutes with platform engineering self-service templates; implemented policy-as-code compliance validation with automated drift detection.",
+                "Architected Internal Developer Platform (IDP) with self-service Terraform modules provisioning multi-environment AWS infrastructure (VPC, ECS, EKS, RDS, S3) and Helm-based Kubernetes deployments with DevSecOps security scanning.",
+                "Reduced environment provisioning from 2 days to 30 minutes with platform engineering self-service templates; implemented policy-as-code compliance validation with automated drift detection and SRE practices.",
             ],
         },
         {
             "name": "GitOps CI/CD Pipeline with Canary Deployments",
-            "tech": "Argo CD, Flux CD, Kubernetes, Helm, GitHub Actions, Datadog, CloudWatch, HashiCorp Vault",
+            "tech": "Argo CD, Flux CD, Kubernetes, Helm, GitHub Actions, Prometheus, Grafana, HashiCorp Vault, OpenTelemetry",
             "bullets": [
-                "Implemented GitOps-based deployment pipeline with Argo CD, automated canary releases with progressive traffic shifting, and auto-rollback on SLO/SLI violations using Datadog alerting.",
+                "Implemented GitOps-based deployment pipeline with Argo CD and Flux CD, automated canary releases with progressive traffic shifting, and auto-rollback on SLO/SLI violations using Prometheus alerting.",
                 "Manages 20+ microservice deployments on Kubernetes with Helm charts, Vault secrets management, Slack approval gates, and full audit trail; achieved zero-downtime deployments for 12+ months.",
             ],
         },
         {
             "name": "Observability & SRE Platform Engineering Stack",
-            "tech": "Datadog, CloudWatch, PagerDuty, Python, Terraform",
+            "tech": "Prometheus, Grafana, OpenTelemetry, ELK Stack, Datadog, PagerDuty, Python, Terraform",
             "bullets": [
-                "Built centralized observability platform with Datadog APM metrics, distributed tracing, CloudWatch dashboards, and log aggregation across 30+ services with DevSecOps security scanning.",
+                "Built centralized observability platform with Prometheus metrics, OpenTelemetry distributed tracing, Grafana dashboards, ELK Stack log aggregation, and Datadog APM across 30+ services with DevSecOps security scanning.",
                 "Automated incident detection with PagerDuty alerting and SRE runbooks; reduced MTTR from 45 to 12 minutes and established SLO/SLI targets achieving 99.95% platform reliability.",
             ],
         },
     ],
     "software_tester_qa": [
         {
-            "name": "PyTest-Based Cross-Browser Test Automation Framework",
-            "tech": "PyTest, Python, Jenkins, GitHub Actions, Docker, CI/CD",
+            "name": "Playwright & Selenium Cross-Browser Test Automation Framework",
+            "tech": "Playwright, Selenium, Cypress, PyTest, TypeScript, GitHub Actions, Docker, BDD/Cucumber, Python",
             "bullets": [
-                "Architected modular test automation framework with Page Object Model, data-driven tests, and parallel execution across Chrome, Firefox, and Safari using PyTest with Python.",
+                "Architected modular test automation framework with Page Object Model, BDD/Cucumber scenarios, data-driven tests, and parallel execution across Chrome, Firefox, and Safari using Playwright, Selenium WebDriver, and Cypress.",
                 "Integrated into CI/CD pipeline via GitHub Actions with Docker containers; implemented smart test selection based on code changes, reducing regression test suite runtime by 60%.",
             ],
         },
         {
             "name": "API Contract Testing & Quality Platform",
-            "tech": "PyTest, REST Assured, Postman, Pact, Docker, PostgreSQL, Swagger/OpenAPI, Python",
+            "tech": "PyTest, REST Assured, Postman, Pact, Docker, PostgreSQL, Swagger/OpenAPI, Appium, Python",
             "bullets": [
-                "Built consumer-driven contract testing system validating 50+ REST API endpoints across 15 microservices with Pact broker, REST Assured assertions, and Swagger/OpenAPI schema validation.",
+                "Built consumer-driven contract testing system validating 50+ REST API endpoints across 15 microservices with Pact broker, REST Assured assertions, Appium mobile testing, and Swagger/OpenAPI schema validation.",
                 "Automated API regression testing in CI/CD pipeline; caught 30+ breaking changes per quarter before deployment, preventing production integration failures and reducing QA cycle time by 40%.",
             ],
         },
         {
             "name": "Performance Testing & AI-Assisted Quality Suite",
-            "tech": "PyTest, Python, Datadog, CloudWatch, Docker",
+            "tech": "k6, JMeter, Locust, Python, Grafana, Prometheus, InfluxDB, Docker, Gatling",
             "bullets": [
-                "Designed automated performance testing framework with PyTest and load testing scripts simulating 10K+ concurrent users with realistic traffic patterns, SLA threshold monitoring, and AI-assisted test generation.",
-                "Generated performance benchmarking reports with Datadog metrics and CloudWatch dashboards; automated alerting on p95/p99 latency breaches reduced performance-related incidents by 50%.",
+                "Designed automated performance testing framework with k6, JMeter, and Locust simulating 10K+ concurrent users with realistic traffic patterns, SLA threshold monitoring, and AI-assisted test generation.",
+                "Generated performance benchmarking reports with Prometheus metrics and Grafana dashboards; automated alerting on p95/p99 latency breaches reduced performance-related incidents by 50%.",
             ],
         },
     ],
     "react_native_developer": [
         {
             "name": "Cross-Platform Food Delivery App (iOS & Android)",
-            "tech": "React Native, Expo SDK 52, JavaScript, Redux Toolkit, Firebase, Stripe, React Query",
+            "tech": "React Native, Expo SDK 52, TypeScript, Zustand, Firebase, Stripe, TanStack Query, Reanimated 3",
             "bullets": [
-                "Developed cross-platform food delivery app for iOS and Android with real-time order tracking, push notifications, Stripe payment integration, and Firebase authentication using React Native with Expo SDK 52.",
-                "Implemented Redux Toolkit state management, React Query data fetching, React Navigation deep linking, and offline-first architecture with MMKV storage; published to App Store and Google Play with 4.6+ rating.",
+                "Developed cross-platform food delivery app for iOS and Android with real-time order tracking, push notifications, Stripe payment integration, and Firebase authentication using React Native with Expo SDK 52 and TypeScript.",
+                "Implemented Zustand state management, TanStack Query data fetching, React Navigation deep linking, Reanimated 3 gesture animations, and offline-first architecture with MMKV storage; published with 4.6+ rating.",
             ],
         },
         {
             "name": "Social Fitness Tracker with New Architecture",
-            "tech": "React Native CLI, JavaScript, New Architecture (Fabric/TurboModules/JSI), Redux Toolkit, Reanimated 3",
+            "tech": "React Native CLI, TypeScript, New Architecture (Fabric/TurboModules/JSI), Zustand, Reanimated 3, Detox",
             "bullets": [
                 "Built cross-platform fitness tracking app with React Native New Architecture (Fabric, TurboModules, JSI) for native HealthKit/Google Fit integration, achieving 2x rendering performance improvement.",
-                "Implemented offline-first sync with MMKV storage, Reanimated 3 gesture animations, and optimistic UI updates; Redux Toolkit state management with React Query for efficient API caching.",
+                "Implemented offline-first sync with MMKV storage, Reanimated 3 gesture animations, Detox E2E testing, and optimistic UI updates; Zustand state management with TanStack Query for efficient API caching.",
             ],
         },
         {
             "name": "Enterprise Field Service Mobile App",
-            "tech": "React Native, JavaScript, Jest, EAS Build, CodePush, SQLite, Fastlane, CI/CD",
+            "tech": "React Native, TypeScript, Detox, EAS Build, CodePush, SQLite, Fastlane, CI/CD, Appium",
             "bullets": [
                 "Developed offline-capable enterprise mobile app with job scheduling, photo capture, digital signatures, and GPS tracking using React Native CLI with SQLite for local-first data persistence.",
-                "Automated CI/CD pipeline with EAS Build for cloud builds, Fastlane for App Store/Play Store deployments, CodePush for OTA updates, and Jest E2E testing with 85%+ code coverage.",
+                "Automated CI/CD pipeline with EAS Build for cloud builds, Fastlane for App Store/Play Store deployments, CodePush for OTA updates, and Detox/Appium E2E testing with 85%+ code coverage.",
             ],
         },
     ],
     "frontend_developer": [
         {
             "name": "Real-Time Collaboration Dashboard",
-            "tech": "React 19, Next.js 15 App Router, JavaScript, WebSocket, Tailwind CSS, Redux Toolkit, React Query",
+            "tech": "React 19, Next.js 15 App Router, TypeScript, WebSocket, Tailwind CSS, Zustand, TanStack Query, Radix UI",
             "bullets": [
-                "Built real-time collaborative workspace with drag-and-drop task boards, inline editing, and live cursor presence using React Server Components, Redux Toolkit state management, and WebSocket connections.",
-                "Implemented Next.js 15 App Router with SSR/SSG for SEO optimization, React Query data fetching, and Tailwind CSS responsive design; achieved 95+ Lighthouse score and WCAG 2.1 AA compliance.",
+                "Built real-time collaborative workspace with drag-and-drop task boards, inline editing, and live cursor presence using React Server Components, Zustand state management, TanStack Query, and WebSocket connections.",
+                "Implemented Next.js 15 App Router with SSR/SSG for SEO optimization, TypeScript strict mode, Radix UI accessible primitives, and Tailwind CSS responsive design; achieved 95+ Lighthouse score and WCAG 2.1 AA compliance.",
             ],
         },
         {
             "name": "E-Commerce Storefront with Core Web Vitals Optimization",
-            "tech": "React 19, JavaScript, Vite, Tailwind CSS, Redux Toolkit, Stripe, Jest, REST API",
+            "tech": "React 19, TypeScript, Vite, Tailwind CSS, Zustand, Stripe, Playwright, Vitest, REST API, Storybook",
             "bullets": [
-                "Developed responsive e-commerce frontend with product catalog, faceted search, shopping cart, and Stripe checkout using React with Redux Toolkit state management, built with Vite for instant HMR and optimized bundle size.",
-                "Implemented lazy loading, code splitting, image optimization, and Core Web Vitals tuning achieving 95+ Lighthouse performance score; Jest E2E tests reduced LCP by 40% and improved conversion rate by 12%.",
+                "Developed responsive e-commerce frontend with product catalog, faceted search, shopping cart, and Stripe checkout using React with Zustand state management, built with Vite for instant HMR and optimized bundle size.",
+                "Implemented lazy loading, code splitting, image optimization, and Core Web Vitals tuning achieving 95+ Lighthouse performance score; Playwright E2E tests and Vitest unit tests reduced LCP by 40% and improved conversion rate by 12%.",
             ],
         },
         {
             "name": "Accessible Design System & Component Library",
-            "tech": "React 19, Storybook, JavaScript, Tailwind CSS, Material UI, Jest",
+            "tech": "React 19, Storybook, TypeScript, Tailwind CSS, Radix UI, Vitest, Playwright, WCAG 2.1",
             "bullets": [
-                "Architected shared component library with 50+ accessible React components using JavaScript, Tailwind CSS, Material UI primitives, and ARIA attributes; adopted across 4 product teams reducing UI development time by 35%.",
-                "Built full Storybook documentation with Jest unit tests, integration tests, visual regression testing, and automated WCAG 2.1 accessibility audits; published to npm with semantic versioning.",
+                "Architected shared component library with 50+ accessible React components using TypeScript, Tailwind CSS, Radix UI primitives, and ARIA attributes; adopted across 4 product teams reducing UI development time by 35%.",
+                "Built full Storybook documentation with Vitest unit tests, Playwright integration tests, visual regression testing, and automated WCAG 2.1 accessibility audits; published to npm with semantic versioning.",
             ],
         },
     ],

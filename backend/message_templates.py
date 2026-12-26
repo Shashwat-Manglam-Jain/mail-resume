@@ -15,6 +15,7 @@ ACTIVE_ROLE_KEYS = [
     "full_stack_developer",
     "react_native_developer",
     "seo_digital_marketing",
+    "data_analytics",
 ]
 
 EMAIL_FRIENDLY_TITLES = {
@@ -30,6 +31,7 @@ EMAIL_FRIENDLY_TITLES = {
     "react_native_developer": "React Native Developer",
     "software_engineer": "Software Engineer",
     "seo_digital_marketing": "Digital Marketing Specialist",
+    "data_analytics": "Data Analyst",
 }
 
 ROLE_DOMAIN_TEXT = {
@@ -79,6 +81,10 @@ ROLE_DOMAIN_TEXT = {
     "seo_digital_marketing": (
         "digital marketing, SEO optimization, content strategy, "
         "and analytics"
+    ),
+    "data_analytics": (
+        "data analytics, business intelligence, data visualization, "
+        "statistical analysis, and dashboard development"
     ),
 }
 
@@ -130,6 +136,10 @@ ROLE_SUMMARY_TEXT = {
     "seo_digital_marketing": (
         "SEO optimization, content marketing, and "
         "digital campaign management"
+    ),
+    "data_analytics": (
+        "data analysis, business intelligence, dashboard development, "
+        "and statistical analysis with Python and SQL"
     ),
 }
 

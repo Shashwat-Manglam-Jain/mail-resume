@@ -322,6 +322,40 @@ ROLE_PROJECTS = {
             ],
         },
     ],
+    "data_analytics": [
+        {
+            "name": "Executive BI Dashboard & KPI Tracking Platform",
+            "tech": "Tableau, Power BI, SQL, Snowflake, Python, Pandas, DAX, ETL, Data Modeling",
+            "bullets": [
+                "Designed and deployed executive-level Tableau and Power BI dashboards tracking 50+ KPIs across sales, marketing, finance, and operations with automated data refresh from Snowflake warehouse.",
+                "Built star schema data models and dbt transformation layer enabling self-service analytics for 30+ business users; reduced ad-hoc reporting requests by 60% and report generation time by 70%.",
+            ],
+        },
+        {
+            "name": "A/B Testing & Experimentation Analytics Platform",
+            "tech": "Python, SciPy, Statsmodels, Pandas, SQL, Snowflake, Tableau, Bayesian Analysis, Hypothesis Testing",
+            "bullets": [
+                "Built end-to-end A/B testing framework with Python (SciPy, Statsmodels) for statistical significance testing, power analysis, and Bayesian inference; validated 20+ product experiments per quarter.",
+                "Automated experiment tracking dashboards in Tableau with SQL-powered metrics pipelines; improved product conversion rate by 15% and reduced experiment analysis time from 2 days to 2 hours.",
+            ],
+        },
+        {
+            "name": "Automated Reporting & ETL Pipeline Suite",
+            "tech": "Python, Pandas, Airflow, dbt, SQL, PostgreSQL, Snowflake, Excel, openpyxl, Cron Jobs",
+            "bullets": [
+                "Automated 30+ manual Excel reporting workflows with Python (Pandas, openpyxl) and Apache Airflow orchestration, pulling data from PostgreSQL and Snowflake; saved 40+ analyst hours per week.",
+                "Implemented dbt transformation models with data quality checks (Great Expectations), automated scheduling via Airflow DAGs, and Slack alerting for pipeline failures; achieved 99.5% data freshness SLA.",
+            ],
+        },
+        {
+            "name": "Predictive Customer Analytics & Segmentation Engine",
+            "tech": "Scikit-learn, XGBoost, Python, Pandas, SQL, BigQuery, Looker, K-Means, RFM Analysis",
+            "bullets": [
+                "Developed customer churn prediction model with Scikit-learn (XGBoost, Logistic Regression) and feature engineering on 50+ behavioral variables; proactive retention campaigns reduced churn by 12%.",
+                "Built RFM segmentation and K-Means clustering pipeline in Python analyzing 100K+ customer transactions; Looker dashboards enabled targeted marketing improving cross-sell conversion by 20%.",
+            ],
+        },
+    ],
 }
 
 

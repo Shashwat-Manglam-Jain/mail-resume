@@ -11,3 +11,4 @@ dnspython
 alembic
 premailer
 mjml
+httpx

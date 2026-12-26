@@ -614,6 +614,17 @@ def generate_pdf_resume(role_key: str, profile: dict, db, experience_years: int 
     pdf.set_text_color(100, 100, 100)
     pdf.cell(w=0, h=5, text=grad_year,
              align="R", new_x="LMARGIN", new_y="NEXT")
+    coursework = template.get("coursework", "")
+    if coursework:
+        pdf.set_font("Helvetica", "B", 8.5)
+        pdf.set_text_color(40, 40, 40)
+        pdf.cell(w=28, h=4.5, text="Coursework:")
+        pdf.set_font("Helvetica", "", 8.5)
+        pdf.set_text_color(60, 60, 60)
+        save_margin = pdf.l_margin
+        pdf.l_margin = pdf.get_x()
+        pdf.multi_cell(w=0, h=4.5, text=coursework)
+        pdf.l_margin = save_margin
     pdf.ln(1)
 
     # ── Technical Skills ──────────────────────────────────────────────

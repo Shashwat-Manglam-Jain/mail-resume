@@ -4,9 +4,11 @@ A self-hosted tool that generates role-specific ATS resumes and bulk-sends them 
 
 ## Features
 
-- **10 Python-focused resume roles** stored in a Neon PostgreSQL database, fully editable from the UI
+- **12 ATS-optimized resume roles** stored in a Neon PostgreSQL database, fully editable from the UI
+- **AI Resume from Job Description**: paste a JD, get an ATS-matched resume via Groq API with 100% keyword coverage
 - **Multi-client experience model**: one employer (CubexO), multiple clients shown based on years of experience (1-10 scale)
-- **ATS-friendly output**: both PDF (fpdf2) and LaTeX (roboto font, `\resumeSubheading` macros)
+- **Auto graduation year**: automatically calculated from experience years (no manual entry needed)
+- **ATS-friendly output**: PDF (fpdf2) with Professional Summary, Education + Coursework, Technical Skills, Professional Experience, Project Experience, and Key Achievements
 - **Mail queue**: add recipients, preview the email, validate addresses (syntax + MX + SMTP), send one-by-one or all at once
 - **Email validation**: typo detection, disposable domain blocking, MX record checks, catch-all detection, SMTP RCPT TO verification
 - **Resume Builder UI**: edit roles, skills, client experience, achievements directly in the browser
@@ -24,14 +26,15 @@ email-resume/
     models.py          SQLite model (mail queue)
     neon_models.py     PostgreSQL models (profile, roles, skills, experience)
     database.py        Dual DB connections (SQLite + Neon)
-    resume_templates.py  PDF + LaTeX generators
+    resume_templates.py  PDF + LaTeX generators + ROLE_PROJECTS
+    ai_resume.py       Groq-powered AI resume from JD
     email_checker.py   8-step email validation
-    update_roles.py    Seed/update all 10 roles with client data
+    update_roles.py    Seed/update all 12 roles with client data
     seed_roles.py      Initial DB seeder
     generate_all_resumes.py  CLI batch generator
     test_main.py       155 tests
-  frontend/            Next.js 14 (Pages Router)
-    pages/index.js     Single-page app (Mail Queue + Resume Builder tabs)
+  frontend/            Next.js (Pages Router)
+    pages/index.js     Single-page app (Send Email, Resume Builder, Settings, JD Resume tabs)
     styles/globals.css  Dark theme
 ```
 
@@ -106,13 +109,13 @@ cd backend
 alembic upgrade head
 ```
 
-Seed the 10 roles with client experience data:
+Seed the 12 roles with client experience data:
 
 ```bash
 python seed_roles.py
 ```
 
-This populates the database with roles, skills, and experience bullets. To update roles later (e.g. after editing `update_roles.py`):
+This populates the database with roles, skills, experience bullets, achievements, and coursework. To update roles later (e.g. after editing `update_roles.py`):
 
 ```bash
 python update_roles.py
@@ -155,11 +158,19 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### Resume Builder tab
 
-- **Left panel**: list of all roles -- click to edit
+- **Left panel**: list of all 12 roles -- click to edit
 - **Right panel**: edit summary, skills, client experience bullets, achievements
 - **Download section**: Preview PDF, Download PDF, or Download LaTeX with experience years selector
 - **Edit Profile**: update your personal details (name, email, education, etc.)
 - **Create Role**: add new custom roles
+
+### JD Resume tab
+
+1. Paste a **job description** into the text area
+2. Set **experience years**
+3. Click **Generate Resume** -- Groq AI analyzes the JD and generates an ATS-matched resume
+4. Review the **match score**, matched/missing keywords, skills, experience, and projects
+5. Click **Download PDF (100% ATS)** -- missing keywords are automatically added to ensure full ATS coverage
 
 ### CLI: Generate all resumes
 
@@ -182,16 +193,18 @@ python generate_all_resumes.py \
 
 | # | Role Key | Resume Title |
 |---|----------|-------------|
-| 1 | `software_engineer` | Software Developer |
-| 2 | `ai_ml_engineer` | Software Developer -- AI/ML |
+| 1 | `python_developer` | Python Developer |
+| 2 | `ai_ml_data_science` | Software Developer - AI/ML/GenAI/Data Science |
 | 3 | `data_engineer` | Software Developer -- Data Engineering |
-| 4 | `data_scientist` | Software Developer -- Data Science |
-| 5 | `data_analyst_bi` | Software Developer -- Data Analytics |
-| 6 | `business_analyst` | Business Analyst |
-| 7 | `full_stack_developer` | Full-Stack Python Developer |
-| 8 | `backend_engineer` | Back-End Developer |
-| 9 | `cloud_devops_engineer` | Software Developer -- Cloud & DevOps |
-| 10 | `software_tester_qa` | Software Developer -- QA & Testing |
+| 4 | `software_engineer` | Software Developer |
+| 5 | `full_stack_developer` | Full-Stack Python Developer |
+| 6 | `backend_engineer` | Back-End Developer |
+| 7 | `cloud_devops_engineer` | Software Developer -- Cloud & DevOps |
+| 8 | `software_tester_qa` | Software Developer -- QA & Testing |
+| 9 | `frontend_developer` | Frontend Developer |
+| 10 | `react_native_developer` | React Native Developer |
+| 11 | `seo_digital_marketing` | SEO & Digital Marketing Specialist |
+| 12 | `data_analytics` | Data Analyst / Business Intelligence |
 
 You can add more roles via the UI or by editing `update_roles.py`.
 
@@ -202,10 +215,11 @@ The resume uses a single employer (CubexO Software Solutions) with multiple clie
 | Client | Location | Min Years | Shows When |
 |--------|----------|-----------|------------|
 | Spreetail | US | 1 | Always |
+| Barclays | UK | 2 | 2+ years |
 | Meridian Health Group | UK | 3 | 3+ years |
-| AutoVerse GmbH | Germany | 5 | 5+ years |
-| Apex Financial Corp | US | 7 | 7+ years |
-| NordTech Solutions | Netherlands | 9 | 9+ years |
+| AutoVerse GmbH | Germany | 3 | 3+ years |
+| Apex Financial Corp | US | 4 | 4+ years |
+| NordTech Solutions | Netherlands | 5 | 5+ years |
 
 Date ranges are computed automatically, working backwards from today.
 
@@ -258,6 +272,14 @@ Date ranges are computed automatically, working backwards from today.
 | `GET` | `/resumes/download-all` | Download all resumes as ZIP |
 | `POST` | `/resumes/generate` | Regenerate all cached PDFs |
 | `GET` | `/resumes/status` | Check resume cache status |
+
+### AI Resume (JD-based)
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/generate-jd-resume` | Generate ATS resume from job description (Groq API) |
+| `POST` | `/generate-jd-resume/pdf` | Download PDF with 100% ATS keyword match |
+| `GET` | `/ai-status` | Check if Groq API key is configured |
 
 ## Email Validation
 

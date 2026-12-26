@@ -122,9 +122,8 @@ Location: {profile.get('location', '')}
 Generate an ATS-optimized resume tailored to this specific job description. Match as many JD keywords as possible while staying truthful to the candidate's actual experience."""
 
 
-def _call_groq(system: str, user: str) -> dict:
+def _call_groq_with_key(key: str, system: str, user: str) -> dict:
     import httpx
-    key = _get_groq_key()
     resp = httpx.post(
         "https://api.groq.com/openai/v1/chat/completions",
         headers={
@@ -147,6 +146,19 @@ def _call_groq(system: str, user: str) -> dict:
     data = resp.json()
     text = data["choices"][0]["message"]["content"]
     return json.loads(text)
+
+
+def _call_groq(system: str, user: str) -> dict:
+    keys = [os.environ.get(k, "") for k in _GROQ_KEYS if os.environ.get(k, "")]
+    last_err = None
+    for i, key in enumerate(keys):
+        try:
+            logger.info("Trying GROQ key %d of %d", i + 1, len(keys))
+            return _call_groq_with_key(key, system, user)
+        except Exception as e:
+            logger.warning("GROQ key %d failed: %s", i + 1, e)
+            last_err = e
+    raise last_err or ValueError("No Groq API keys available")
 
 
 def generate_resume_from_jd(

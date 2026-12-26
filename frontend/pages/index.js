@@ -902,7 +902,7 @@ export default function Home() {
                       const res = await fetch(`${API}/generate-jd-resume/pdf`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ job_description: jdText, experience_years: jdExpYears }),
+                        body: JSON.stringify(jdResult),
                       });
                       if (!res.ok) throw new Error("PDF generation failed");
                       const blob = await res.blob();
@@ -917,7 +917,7 @@ export default function Home() {
                     }
                   }}
                 >
-                  Download PDF
+                  Download PDF (100% ATS)
                 </button>
               </div>
 

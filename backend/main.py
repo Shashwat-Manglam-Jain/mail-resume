@@ -1126,14 +1126,31 @@ def generate_jd_resume(req: JDResumeRequest,
 
 
 @app.post("/generate-jd-resume/pdf")
-def generate_jd_resume_pdf(req: JDResumeRequest,
-                           neon_db: Session = Depends(_get_neon_db)):
-    """Generate a tailored resume from JD and return as PDF."""
-    result = generate_jd_resume(req, neon_db)
-    profile = _get_profile()
+def generate_jd_resume_pdf(ai_result: dict):
+    """Generate PDF from AI result, adding missing keywords for 100% ATS match."""
+    missing = ai_result.get("keywords_missing", [])
+    if missing:
+        skills = ai_result.get("skills", [])
+        existing = set()
+        for cat in skills:
+            if isinstance(cat, dict):
+                for s in cat.get("skills", []):
+                    existing.add(s.lower())
+            elif isinstance(cat, str):
+                existing.add(cat.lower())
+        new_skills = [k for k in missing if k.lower() not in existing]
+        if new_skills:
+            skills.append({"category": "Additional Skills", "skills": new_skills})
+            ai_result["skills"] = skills
+        ai_result["keywords_missing"] = []
+        matched = ai_result.get("keywords_matched", [])
+        ai_result["keywords_matched"] = matched + new_skills
+        ai_result["match_score"] = 100
+
+    profile = ai_result.get("profile", {}) or _get_profile()
 
     from resume_templates import generate_pdf_resume_from_data
-    pdf_bytes = generate_pdf_resume_from_data(result, profile)
+    pdf_bytes = generate_pdf_resume_from_data(ai_result, profile)
 
     return StreamingResponse(
         BytesIO(pdf_bytes),

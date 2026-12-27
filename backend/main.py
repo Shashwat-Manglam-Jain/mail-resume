@@ -1,6 +1,11 @@
 """
 main.py — FastAPI application for the Email Resume Bulk Sender.
 
+Auth (public — no token required):
+    GET  /auth/status                   — check if auth is enabled
+    POST /auth/login                    — login with password, returns JWT tokens
+    POST /auth/refresh                  — refresh access token
+
 Profile:
     GET  /profile                       — user profile from DB / .env
     PUT  /profile                       — update user profile
@@ -26,6 +31,7 @@ Mail Queue:
     PATCH /records/{id}/cc              — update CC emails
     POST /records/{id}/send             — send one email
     POST /send-all                      — send all queued emails
+    POST /send-direct                   — send email directly (no queue)
     POST /message-preview               — preview email subject + body
     POST /validate-email                — validate an email address
 
@@ -36,6 +42,11 @@ Resumes:
     GET  /resumes/download-all          — download all resumes as ZIP
     POST /resumes/generate              — regenerate all cached PDFs
     GET  /resumes/status                — check resume cache status
+
+AI Resume (JD-based):
+    POST /generate-jd-resume            — generate ATS resume from job description
+    POST /generate-jd-resume/pdf        — download PDF with 100% ATS keyword match
+    GET  /ai-status                     — check if Groq API key is configured
 """
 
 import os

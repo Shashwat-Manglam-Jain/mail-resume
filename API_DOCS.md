@@ -2,13 +2,27 @@
 
 **Base URL:** `http://localhost:8001` (local) or your deployed backend URL
 
+All endpoints (except `/auth/*`) require a valid JWT token when `APP_PASSWORD` is set. Include the token as: `Authorization: Bearer <access_token>`
+
 ---
 
-## Quick Start: Send an Email with Resume
+## Quick Start
 
-### Send with Auto-Generated Resume
+### 1. Login (if auth enabled)
+```bash
+curl -X POST http://localhost:8001/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"password": "your-password"}'
+```
+Save the `access_token` from the response and pass it in all subsequent requests:
+```bash
+-H "Authorization: Bearer <access_token>"
+```
+
+### 2. Send with Auto-Generated Resume
 ```bash
 curl -X POST http://localhost:8001/send-direct \
+  -H "Authorization: Bearer <token>" \
   -F "to_email=hr@company.com" \
   -F "hr_name=John" \
   -F "company_name=Google" \
@@ -17,9 +31,10 @@ curl -X POST http://localhost:8001/send-direct \
   -F "template_style=highlights"
 ```
 
-### Send with Your Own Resume (Dynamic Upload)
+### 3. Send with Your Own Resume (Dynamic Upload)
 ```bash
 curl -X POST http://localhost:8001/send-direct \
+  -H "Authorization: Bearer <token>" \
   -F "to_email=hr@company.com" \
   -F "hr_name=John" \
   -F "company_name=Google" \
@@ -29,9 +44,10 @@ curl -X POST http://localhost:8001/send-direct \
   -F "resume_file=@/path/to/your/resume.pdf"
 ```
 
-### Send with Custom Subject and Body
+### 4. Send with Custom Subject and Body
 ```bash
 curl -X POST http://localhost:8001/send-direct \
+  -H "Authorization: Bearer <token>" \
   -F "to_email=hr@company.com" \
   -F "role_key=python_developer" \
   -F "custom_subject=Application for Python Developer" \
@@ -56,6 +72,7 @@ curl -X POST http://localhost:8001/send-direct \
 | `full_stack_developer` | Full-Stack Python Developer | 12 | ~90 |
 | `react_native_developer` | React Native Developer | 12 | ~85 |
 | `seo_digital_marketing` | Digital Marketing Specialist | 6 | ~55 |
+| `data_analytics` | Data Analyst / Business Intelligence | 11 | ~90 |
 
 ## Email Template Styles
 
@@ -74,6 +91,56 @@ curl -X POST http://localhost:8001/send-direct \
 ---
 
 ## API Endpoints
+
+### 0. Authentication
+
+#### Check Auth Status (public)
+**`GET /auth/status`**
+```bash
+curl http://localhost:8001/auth/status
+```
+**Response:**
+```json
+{"auth_required": true}
+```
+
+#### Login (public)
+**`POST /auth/login`**
+```bash
+curl -X POST http://localhost:8001/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"password": "your-password"}'
+```
+**Response:**
+```json
+{
+  "access_token": "eyJhbG...",
+  "refresh_token": "eyJhbG...",
+  "expires_in": 1800
+}
+```
+| Field | Description |
+|-------|-------------|
+| `access_token` | JWT token for API requests (30 min TTL) |
+| `refresh_token` | Token to get new access tokens (7 day TTL) |
+| `expires_in` | Access token lifetime in seconds (1800 = 30 min) |
+
+#### Refresh Access Token (public)
+**`POST /auth/refresh`**
+```bash
+curl -X POST http://localhost:8001/auth/refresh \
+  -H "Content-Type: application/json" \
+  -d '{"refresh_token": "eyJhbG..."}'
+```
+**Response:**
+```json
+{
+  "access_token": "eyJhbG...",
+  "expires_in": 1800
+}
+```
+
+---
 
 ### 1. Send Email (Direct)
 
@@ -475,6 +542,58 @@ curl http://localhost:8001/template-styles
 
 ---
 
+### 9. AI Resume from Job Description
+
+#### Generate Resume from JD
+**`POST /generate-jd-resume`** - Groq AI analyzes a job description and generates an ATS-matched resume
+```bash
+curl -X POST http://localhost:8001/generate-jd-resume \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "job_description": "We are looking for a Python Developer with 4+ years...",
+    "experience_years": 4
+  }'
+```
+**Response:**
+```json
+{
+  "matched_role": "python_developer",
+  "matched_title": "Python Developer",
+  "match_score": 85,
+  "keywords_matched": ["Python", "Django", "REST API"],
+  "keywords_missing": ["GraphQL"],
+  "summary": "Experienced Python developer...",
+  "skills": [{"category": "Languages", "skills": ["Python", "SQL"]}],
+  "experience": [...],
+  "projects": [...],
+  "achievements": [...]
+}
+```
+
+#### Download PDF with 100% ATS Match
+**`POST /generate-jd-resume/pdf`** - Takes the AI result and generates a PDF with missing keywords added
+```bash
+curl -X POST http://localhost:8001/generate-jd-resume/pdf \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '<full AI result JSON from above>' \
+  -o resume_tailored.pdf
+```
+
+#### Check AI Status
+**`GET /ai-status`** - Check if Groq API key is configured
+```bash
+curl http://localhost:8001/ai-status \
+  -H "Authorization: Bearer <token>"
+```
+**Response:**
+```json
+{"configured": true, "provider": "groq"}
+```
+
+---
+
 ## Template Placeholders
 
 These placeholders are auto-filled in email templates:
@@ -528,7 +647,7 @@ Verify: Email received with auto-generated AI/ML resume attached.
 for role in python_developer ai_ml_data_science data_engineer \
   cloud_devops_engineer software_engineer software_tester_qa \
   frontend_developer backend_engineer full_stack_developer \
-  react_native_developer seo_digital_marketing; do
+  react_native_developer seo_digital_marketing data_analytics; do
   count=$(curl -s "http://localhost:8001/roles/$role/skills" | python3 -c \
     "import json,sys; print(len(json.load(sys.stdin)))")
   echo "$role: $count categories"
@@ -574,6 +693,10 @@ curl -o test.pdf "http://localhost:8001/resume/python_developer/pdf?experience_y
 | `YOUR_NAME` | No | Fallback name if DB profile empty |
 | `YOUR_EMAIL` | No | Fallback email |
 | `YOUR_PHONE` | No | Fallback phone |
+| `APP_PASSWORD` | No | Login password (enables JWT auth when set) |
+| `JWT_SECRET` | No | JWT signing key (auto-derived from APP_PASSWORD if not set) |
+| `GROQ_API_KEY_1` | No | Primary Groq API key for AI resume generation |
+| `GROQ_API_KEY_2` | No | Fallback Groq API key |
 | `CUSTOM_RESUME_PATH` | No | Path to a fixed resume file to use always |
 | `FRONTEND_URL` | No | Comma-separated frontend URLs for CORS |
 

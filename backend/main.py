@@ -66,6 +66,7 @@ from neon_models import (
 )
 from email_checker import validate_email_full
 from ai_resume import generate_resume_from_jd, get_ai_provider
+from auth import AuthMiddleware, create_tokens, refresh_access_token, auth_enabled
 from resume_templates import (
     get_template,
     list_templates,
@@ -141,8 +142,28 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(AuthMiddleware)
 
 
+# ── Auth endpoints (public) ──────────────────────────────────────────────
+
+class LoginRequest(BaseModel):
+    password: str
+
+class RefreshRequest(BaseModel):
+    refresh_token: str
+
+@app.get("/auth/status")
+def auth_status():
+    return {"auth_required": auth_enabled()}
+
+@app.post("/auth/login")
+def login(body: LoginRequest):
+    return create_tokens(body.password)
+
+@app.post("/auth/refresh")
+def refresh(body: RefreshRequest):
+    return refresh_access_token(body.refresh_token)
 
 
 # ── Pydantic schemas ──────────────────────────────────────────────────────

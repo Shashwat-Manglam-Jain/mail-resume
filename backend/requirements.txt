@@ -12,3 +12,4 @@ alembic
 premailer
 mjml
 httpx
+PyJWT

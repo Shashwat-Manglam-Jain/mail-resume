@@ -25,7 +25,81 @@ function saveDefaultsToStorage(defaults) {
   localStorage.setItem("emailDefaults", JSON.stringify(defaults));
 }
 
+// ── Auth helpers ──────────────────────────────────────────────────────
+function getTokens() {
+  try {
+    return JSON.parse(localStorage.getItem("auth_tokens") || "null");
+  } catch { return null; }
+}
+
+function saveTokens(tokens) {
+  localStorage.setItem("auth_tokens", JSON.stringify(tokens));
+}
+
+function clearTokens() {
+  localStorage.removeItem("auth_tokens");
+}
+
+async function tryRefresh() {
+  const tokens = getTokens();
+  if (!tokens?.refresh_token) return false;
+  try {
+    const r = await fetch(`${API}/auth/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: tokens.refresh_token }),
+    });
+    if (!r.ok) return false;
+    const data = await r.json();
+    saveTokens({ ...tokens, access_token: data.access_token });
+    return true;
+  } catch { return false; }
+}
+
+async function apiFetch(url, opts = {}) {
+  const tokens = getTokens();
+  const headers = { ...(opts.headers || {}) };
+  if (tokens?.access_token) {
+    headers["Authorization"] = `Bearer ${tokens.access_token}`;
+  }
+  let r = await fetch(url, { ...opts, headers });
+  if (r.status === 401 && tokens?.refresh_token) {
+    const refreshed = await tryRefresh();
+    if (refreshed) {
+      const newTokens = getTokens();
+      headers["Authorization"] = `Bearer ${newTokens.access_token}`;
+      r = await fetch(url, { ...opts, headers });
+    }
+  }
+  return r;
+}
+
+async function apiFetchForm(url, formData) {
+  const tokens = getTokens();
+  const headers = {};
+  if (tokens?.access_token) {
+    headers["Authorization"] = `Bearer ${tokens.access_token}`;
+  }
+  let r = await fetch(url, { method: "POST", headers, body: formData });
+  if (r.status === 401 && tokens?.refresh_token) {
+    const refreshed = await tryRefresh();
+    if (refreshed) {
+      const newTokens = getTokens();
+      headers["Authorization"] = `Bearer ${newTokens.access_token}`;
+      r = await fetch(url, { method: "POST", headers, body: formData });
+    }
+  }
+  return r;
+}
+
 export default function Home() {
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authRequired, setAuthRequired] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [loginLoading, setLoginLoading] = useState(false);
+
   const [tab, setTab] = useState("send");
   const [flash, setFlash] = useState(null);
 
@@ -69,6 +143,47 @@ export default function Home() {
 
   const hasDbRoles = roles.length > 0;
 
+  // ── Auth check on mount ─────────────────────────────────────────────
+  useEffect(() => {
+    fetch(`${API}/auth/status`).then(r => r.json()).then(d => {
+      setAuthRequired(d.auth_required);
+      if (!d.auth_required) {
+        setLoggedIn(true);
+      } else {
+        const tokens = getTokens();
+        if (tokens?.access_token) setLoggedIn(true);
+        else setLoggedIn(false);
+      }
+      setAuthChecked(true);
+    }).catch(() => { setAuthChecked(true); setLoggedIn(true); });
+  }, []);
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    setLoginLoading(true); setLoginError("");
+    try {
+      const r = await fetch(`${API}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: loginPassword }),
+      });
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        throw new Error(err.detail || "Login failed");
+      }
+      const tokens = await r.json();
+      saveTokens(tokens);
+      setLoggedIn(true);
+      setLoginPassword("");
+    } catch (err) { setLoginError(err.message); }
+    finally { setLoginLoading(false); }
+  }
+
+  function handleLogout() {
+    clearTokens();
+    setLoggedIn(false);
+  }
+
   function showFlash(msg, err = false) {
     setFlash({ msg, err });
     setTimeout(() => setFlash(null), 4000);
@@ -76,23 +191,24 @@ export default function Home() {
 
   // ── Initial Load ───────────────────────────────────────────────────
   useEffect(() => {
-    fetch(`${API}/profile`).then(r => r.ok ? r.json() : null).then(d => {
+    if (!loggedIn) return;
+    apiFetch(`${API}/profile`).then(r => r.ok ? r.json() : null).then(d => {
       if (d) { setProfile(d); setSettingsForm(d); }
     }).catch(() => {});
 
-    fetch(`${API}/roles`).then(r => r.ok ? r.json() : []).then(data => {
+    apiFetch(`${API}/roles`).then(r => r.ok ? r.json() : []).then(data => {
       const list = Array.isArray(data) ? data : [];
       setRoles(list);
     }).catch(() => {});
 
-    fetch(`${API}/roles?all=true`).then(r => r.ok ? r.json() : []).then(data => {
+    apiFetch(`${API}/roles?all=true`).then(r => r.ok ? r.json() : []).then(data => {
       setAllRoles(Array.isArray(data) ? data : []);
     }).catch(() => {});
 
-    fetch(`${API}/template-styles`).then(r => r.ok ? r.json() : []).then(data => {
+    apiFetch(`${API}/template-styles`).then(r => r.ok ? r.json() : []).then(data => {
       if (Array.isArray(data) && data.length) setTemplateStyles(data);
     }).catch(() => {});
-  }, []);
+  }, [loggedIn]);
 
   // ── Apply defaults once roles load ─────────────────────────────────
   useEffect(() => {
@@ -123,7 +239,7 @@ export default function Home() {
     autoLoadRef.current = setTimeout(async () => {
       setLoadingPreview(true);
       try {
-        const r = await fetch(`${API}/message-preview`, {
+        const r = await apiFetch(`${API}/message-preview`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -148,7 +264,7 @@ export default function Home() {
     if (!email) return;
     setValidating(true); setValidation(null);
     try {
-      const r = await fetch(`${API}/validate-email`, {
+      const r = await apiFetch(`${API}/validate-email`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, skip_smtp: false }),
@@ -199,7 +315,7 @@ export default function Home() {
       fd.append("template_style", templateStyle);
       if (uploadedResume) fd.append("resume_file", uploadedResume);
 
-      const r = await fetch(`${API}/send-direct`, { method: "POST", body: fd });
+      const r = await apiFetch(`${API}/send-direct`, { method: "POST", body: fd });
       const result = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(result.detail || "Send failed.");
       const resumeType = result.resume === "uploaded" ? " (uploaded resume)" : " (generated resume)";
@@ -225,7 +341,7 @@ export default function Home() {
   async function saveSettings() {
     setSavingSettings(true);
     try {
-      const r = await fetch(`${API}/profile`, {
+      const r = await apiFetch(`${API}/profile`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(settingsForm),
@@ -240,7 +356,7 @@ export default function Home() {
 
   // ── Resume Builder ─────────────────────────────────────────────────
   function fetchRolesList() {
-    fetch(`${API}/roles?all=true`).then(r => r.ok ? r.json() : []).then(data => {
+    apiFetch(`${API}/roles?all=true`).then(r => r.ok ? r.json() : []).then(data => {
       setAllRoles(Array.isArray(data) ? data : []);
     }).catch(() => {});
   }
@@ -248,7 +364,7 @@ export default function Home() {
   async function fetchRoleDetail(key) {
     if (!key) { setRoleDetail(null); return; }
     try {
-      const r = await fetch(`${API}/roles/${key}`);
+      const r = await apiFetch(`${API}/roles/${key}`);
       if (r.ok) {
         const data = await r.json();
         if (data.skills && !Array.isArray(data.skills)) {
@@ -276,7 +392,7 @@ export default function Home() {
     if (!roleDetail) return;
     setSavingRole(true);
     try {
-      const r = await fetch(`${API}/roles/${selectedRole}`, {
+      const r = await apiFetch(`${API}/roles/${selectedRole}`, {
         method: "PUT", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: roleDetail.title, summary: roleDetail.summary, previous_title: roleDetail.previous_title, coursework: roleDetail.coursework }),
       });
@@ -292,7 +408,7 @@ export default function Home() {
     setSavingRole(true);
     try {
       const skills = (roleDetail.skills || []).map(s => ({ category: s.category, skills: Array.isArray(s.skills) ? s.skills : [] }));
-      const r = await fetch(`${API}/roles/${selectedRole}/skills`, {
+      const r = await apiFetch(`${API}/roles/${selectedRole}/skills`, {
         method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(skills),
       });
       if (!r.ok) throw new Error("Save failed.");
@@ -321,7 +437,7 @@ export default function Home() {
         position_index: c.position_index, bullets: c.bullets || [],
         client_name: c.client_name, client_location: c.client_location, min_years: c.min_years,
       }));
-      const r = await fetch(`${API}/roles/${selectedRole}/experience`, {
+      const r = await apiFetch(`${API}/roles/${selectedRole}/experience`, {
         method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
       });
       if (!r.ok) throw new Error("Save failed.");
@@ -345,7 +461,7 @@ export default function Home() {
     if (!roleDetail) return;
     setSavingRole(true);
     try {
-      const r = await fetch(`${API}/roles/${selectedRole}/achievements`, {
+      const r = await apiFetch(`${API}/roles/${selectedRole}/achievements`, {
         method: "PUT", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(roleDetail.achievements || []),
       });
@@ -363,7 +479,7 @@ export default function Home() {
     if (!roleDetail) return;
     setSavingRole(true);
     try {
-      const r = await fetch(`${API}/roles/${selectedRole}/focus`, {
+      const r = await apiFetch(`${API}/roles/${selectedRole}/focus`, {
         method: "PUT", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(roleDetail.focus || []),
       });
@@ -381,7 +497,7 @@ export default function Home() {
     if (!newRoleForm.key || !newRoleForm.title) { showFlash("Key and title are required.", true); return; }
     setSavingRole(true);
     try {
-      const r = await fetch(`${API}/roles`, {
+      const r = await apiFetch(`${API}/roles`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ key: newRoleForm.key, title: newRoleForm.title, summary: "", previous_title: "", coursework: "" }),
       });
@@ -397,7 +513,7 @@ export default function Home() {
     if (!selectedRole || !confirm(`Delete role "${selectedRole}"?`)) return;
     setSavingRole(true);
     try {
-      const r = await fetch(`${API}/roles/${selectedRole}`, { method: "DELETE" });
+      const r = await apiFetch(`${API}/roles/${selectedRole}`, { method: "DELETE" });
       if (!r.ok) throw new Error("Delete failed.");
       showFlash("Role deleted.");
       const remaining = roles.filter(r => r.key !== selectedRole);
@@ -408,11 +524,56 @@ export default function Home() {
   }
 
   // ── Render ─────────────────────────────────────────────────────────
+
+  if (!authChecked) {
+    return (
+      <main>
+        <div className="login-container">
+          <div className="login-card">
+            <div className="login-loading">Loading...</div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (authRequired && !loggedIn) {
+    return (
+      <main>
+        <div className="login-container">
+          <div className="login-card">
+            <div className="login-header">
+              <h1>Email Resume</h1>
+              <p>Enter password to continue</p>
+            </div>
+            <form onSubmit={handleLogin} className="login-form">
+              <input
+                type="password"
+                placeholder="Password"
+                value={loginPassword}
+                onChange={e => setLoginPassword(e.target.value)}
+                className="login-input"
+                autoFocus
+              />
+              {loginError && <div className="login-error">{loginError}</div>}
+              <button type="submit" className="btn-primary login-btn" disabled={loginLoading || !loginPassword}>
+                {loginLoading ? "Logging in..." : "Login"}
+              </button>
+            </form>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main>
       <div className="app-header">
         <h1>Email Resume</h1>
         <p>Send job-application emails with auto-generated resumes</p>
+        {authRequired && (
+          <button className="logout-btn" onClick={handleLogout}>Logout</button>
+        )}
       </div>
 
       <div className="toast-container">
@@ -429,7 +590,7 @@ export default function Home() {
         <button className={`tab${tab === "send" ? " active" : ""}`} onClick={() => setTab("send")}>Send Email</button>
         <button className={`tab${tab === "resume" ? " active" : ""}`} onClick={() => setTab("resume")}>Resume Builder</button>
         <button className={`tab${tab === "settings" ? " active" : ""}`} onClick={() => { setTab("settings"); setSettingsForm({ ...profile }); }}>Settings</button>
-        <button className={`tab${tab === "jd" ? " active" : ""}`} onClick={() => { setTab("jd"); if (aiConfigured === null) fetch(`${API}/ai-status`).then(r => r.json()).then(d => setAiConfigured(d)).catch(() => setAiConfigured({ configured: false })); }}>JD Resume</button>
+        <button className={`tab${tab === "jd" ? " active" : ""}`} onClick={() => { setTab("jd"); if (aiConfigured === null) apiFetch(`${API}/ai-status`).then(r => r.json()).then(d => setAiConfigured(d)).catch(() => setAiConfigured({ configured: false })); }}>JD Resume</button>
       </div>
 
       {/* ══════════ SEND EMAIL ══════════ */}
@@ -859,7 +1020,7 @@ export default function Home() {
                   setJdError(null);
                   setJdResult(null);
                   try {
-                    const res = await fetch(`${API}/generate-jd-resume`, {
+                    const res = await apiFetch(`${API}/generate-jd-resume`, {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({ job_description: jdText, experience_years: jdExpYears }),
@@ -899,7 +1060,7 @@ export default function Home() {
                   className="btn-primary"
                   onClick={async () => {
                     try {
-                      const res = await fetch(`${API}/generate-jd-resume/pdf`, {
+                      const res = await apiFetch(`${API}/generate-jd-resume/pdf`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify(jdResult),

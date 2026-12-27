@@ -15,6 +15,7 @@ A self-hosted tool that generates role-specific ATS resumes and bulk-sends them 
 - **Profile management**: edit your personal details in-app (stored in DB, `.env` as fallback)
 - **Experience-based filtering**: set experience years (1-10) per email -- the resume automatically shows the right number of client engagements
 - **Bulk generation CLI**: generate all resumes from the command line
+- **JWT authentication**: password-protected login with access/refresh tokens, auto-refresh, all API routes secured
 - **Vercel-deployable backend** (optional)
 
 ## Architecture
@@ -23,6 +24,7 @@ A self-hosted tool that generates role-specific ATS resumes and bulk-sends them 
 email-resume/
   backend/             FastAPI (Python 3.12)
     main.py            API endpoints
+    auth.py            JWT authentication (login, refresh, middleware)
     models.py          SQLite model (mail queue)
     neon_models.py     PostgreSQL models (profile, roles, skills, experience)
     database.py        Dual DB connections (SQLite + Neon)
@@ -88,6 +90,9 @@ SMTP_FROM=you@gmail.com
 
 # Required -- Neon PostgreSQL
 NEON_DATABASE_URL=postgresql://user:pass@ep-xxx.us-east-2.aws.neon.tech/dbname?sslmode=require
+
+# Optional -- Authentication (set to enable login page)
+APP_PASSWORD=your-login-password
 
 # Your profile (fallback -- you can also edit these in the UI)
 YOUR_NAME=Your Name
@@ -223,6 +228,31 @@ The resume uses a single employer (CubexO Software Solutions) with multiple clie
 
 Date ranges are computed automatically, working backwards from today.
 
+## Authentication
+
+The app supports optional JWT-based authentication. Set `APP_PASSWORD` in your environment to enable it.
+
+- Without `APP_PASSWORD`: the app runs open (no login required)
+- With `APP_PASSWORD`: a login page is shown, all API routes require a Bearer token
+
+| Feature | Detail |
+|---------|--------|
+| Access token | 30 minutes TTL |
+| Refresh token | 7 days TTL |
+| Token storage | Browser `localStorage` |
+| Auto-refresh | Frontend refreshes expired access tokens automatically |
+| JWT secret | Derived from `APP_PASSWORD` (or set `JWT_SECRET` explicitly) |
+
+### Auth API
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/auth/status` | Check if auth is enabled (public) |
+| `POST` | `/auth/login` | Login with `{password}`, returns access + refresh tokens |
+| `POST` | `/auth/refresh` | Refresh access token with `{refresh_token}` |
+
+All other endpoints return `401 Unauthorized` without a valid `Authorization: Bearer <token>` header when auth is enabled.
+
 ## API Reference
 
 ### Profile
@@ -325,10 +355,11 @@ vercel deploy
 
 Set environment variables in the Vercel dashboard (same as `.env`). Add `VERCEL=1` to enable Vercel mode (uses `/tmp` for SQLite and resume cache).
 
-Set `FRONTEND_URL` to your frontend domain for CORS:
+Set `FRONTEND_URL` to your frontend domain for CORS, and `APP_PASSWORD` to protect the app:
 
 ```env
 FRONTEND_URL=https://your-app.vercel.app
+APP_PASSWORD=your-login-password
 ```
 
 ## Project Structure Detail
@@ -336,6 +367,7 @@ FRONTEND_URL=https://your-app.vercel.app
 ```
 backend/
   main.py                  FastAPI app -- all API endpoints
+  auth.py                  JWT authentication (login, refresh, middleware)
   models.py                SQLite Record model (mail queue)
   neon_models.py           Neon PostgreSQL models:
                              Profile, Role, RoleSkill, RoleExperience,
@@ -343,8 +375,9 @@ backend/
   database.py              SQLite + Neon DB connections
   resume_templates.py      PDF generator (_ResumePDF), LaTeX generator,
                              DB-to-dict converters, date computation
+  ai_resume.py             Groq-powered AI resume from job description
   email_checker.py         8-step email validation pipeline
-  update_roles.py          Update all 10 roles (skills + 5 clients each)
+  update_roles.py          Update all 12 roles (skills + 6 clients each)
   seed_roles.py            Initial database seeder
   generate_all_resumes.py  CLI tool to batch-generate PDFs + LaTeX
   test_main.py             Comprehensive test suite (155 tests)
@@ -357,7 +390,7 @@ backend/
 
 frontend/
   pages/
-    index.js               Single-page app (Mail Queue + Resume Builder)
+    index.js               Single-page app (Send Email, Resume Builder, Settings, JD Resume)
     _app.js                Next.js app wrapper
     _document.js           Custom document head
   styles/
